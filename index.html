@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wuppertaler Steinkompass – Leitfaden zur Steinvorbeugung</title>
+<style>
+  /* ============================================================
+     DESIGNSYSTEM · „klares Wasser" – ruhig, klinisch, freundlich
+     Leitidee: Wasser ist bei jeder Steinart die wichtigste Vorbeugung.
+     ============================================================ */
+  :root{
+    /* Flächen */
+    --bg:#e7eef0;
+    --bg-2:#f1f6f6;
+    --panel:#ffffff;
+    --sky:#f0f6f7;
+    /* Schrift */
+    --ink:#15292e;
+    --ink-soft:#56696e;
+    --ink-faint:#8a9a9e;
+    /* Linien */
+    --line:#dce7e8;
+    --line-soft:#e9f0f1;
+    /* Wasser = Leitfarbe */
+    --water:#0c8595;
+    --water-deep:#075c68;
+    --water-bright:#16a7bc;
+    --water-wash:#e1f1f3;
+    --water-wash-2:#eef8f9;
+    /* Warm = Hinweis/Achtsamkeit */
+    --amber:#c2693e;
+    --amber-deep:#9c4f2c;
+    --amber-wash:#fbeadd;
+    --amber-line:#f0cdb4;
+    /* Erfolg */
+    --ok:#2f8a5f;
+    --ok-wash:#e4f2ea;
+    --ok-line:#bfe0cd;
+    /* Form */
+    --radius:18px;
+    --radius-s:13px;
+    --shadow:0 1px 2px rgba(11,40,46,.05), 0 10px 28px -16px rgba(11,40,46,.30);
+    --shadow-lift:0 2px 4px rgba(11,40,46,.06), 0 18px 40px -20px rgba(11,40,46,.38);
+    --maxw:600px;
+    --font:"SF Pro Rounded","Nunito",ui-rounded,-apple-system,"Segoe UI",Roboto,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(120% 60% at 50% -10%, var(--bg-2) 0%, var(--bg) 55%) fixed;
+    color:var(--ink);
+    font-family:var(--font);
+    line-height:1.62;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    padding:0 16px 96px;
+  }
+  .wrap{max-width:var(--maxw);margin:0 auto;}
+
+  /* ---------- Kopfzeile ---------- */
+  header.app{
+    display:flex;align-items:center;gap:13px;
+    padding:20px 4px 14px;
+  }
+  .mark{
+    width:46px;height:46px;flex:0 0 46px;border-radius:14px;
+    background:linear-gradient(150deg,var(--water-bright),var(--water-deep));
+    position:relative;overflow:hidden;
+    box-shadow:0 6px 16px -6px rgba(7,92,104,.6);
+  }
+  /* Wassertropfen-Emblem */
+  .mark::before{
+    content:"";position:absolute;left:50%;top:11px;
+    width:18px;height:18px;background:#fff;
+    border-radius:0 50% 50% 50%;
+    transform:translateX(-50%) rotate(45deg);
+    box-shadow:inset -3px 3px 0 rgba(12,133,149,.18);
+  }
+  .mark::after{
+    content:"";position:absolute;left:50%;bottom:9px;width:16px;height:4px;
+    background:rgba(255,255,255,.55);border-radius:50%;transform:translateX(-50%);
+    filter:blur(1px);
+  }
+  .brand h1{
+    font-size:1.24rem;margin:0;letter-spacing:-.02em;font-weight:800;color:var(--ink);
+  }
+  .brand p{
+    margin:2px 0 0;font-size:.82rem;color:var(--ink-soft);font-weight:500;letter-spacing:.1px;
+  }
+
+  /* ---------- Fortschritt (Signature: Wasserstand) ---------- */
+  .prog{margin:6px 4px 16px;min-height:34px;}
+  .prog.hidden{display:none;}
+  .prog-head{
+    display:flex;align-items:baseline;gap:8px;margin-bottom:8px;
+  }
+  .prog-step{
+    font-size:.72rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
+    color:var(--water-deep);
+  }
+  .prog-label{font-size:.86rem;font-weight:600;color:var(--ink-soft);}
+  .prog-track{
+    position:relative;height:9px;border-radius:999px;background:var(--water-wash);
+    overflow:hidden;box-shadow:inset 0 1px 2px rgba(7,92,104,.12);
+  }
+  .prog-fill{
+    position:absolute;inset:0 auto 0 0;border-radius:999px;
+    background:linear-gradient(90deg,var(--water-bright),var(--water));
+    transition:width .5s cubic-bezier(.4,0,.2,1);
+  }
+  .prog-dots{display:flex;gap:6px;margin-top:7px;}
+  .pdot{
+    font:inherit;font-size:.72rem;font-weight:700;width:22px;height:22px;flex:0 0 22px;
+    border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink-faint);
+    display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;
+  }
+  .pdot.done{background:var(--water);border-color:var(--water);color:#fff;}
+  .pdot.now{border-color:var(--water);color:var(--water-deep);box-shadow:0 0 0 3px var(--water-wash-2);}
+  .pdot.skip{border-style:dashed;color:var(--ink-faint);}
+  .pdot.can{cursor:pointer;}
+  .pdot.can:hover{border-color:var(--water-deep);transform:translateY(-1px);}
+  .pdot:not(.can){cursor:default;}
+  .pdot:focus-visible{outline:3px solid var(--water-bright);outline-offset:2px;}
+  /* Hub-Optionen */
+  .opt .hub-ic{font-size:1.45rem;flex:0 0 auto;line-height:1;}
+  .opt .hub-arrow{color:var(--water);font-weight:800;flex:0 0 auto;margin-left:6px;}
+  /* Plan-Seite (kombiniert) */
+  .plan-nav{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px;}
+  .plan-chip{font:inherit;font-size:.85rem;font-weight:700;color:var(--water-deep);
+    background:var(--water-wash-2);border:1px solid #bfe0e5;border-radius:999px;padding:7px 13px;cursor:pointer;transition:.16s;}
+  .plan-chip:hover{background:#fff;border-color:var(--water);transform:translateY(-1px);}
+  .plan-chip:focus-visible{outline:3px solid var(--water-bright);outline-offset:2px;}
+  .plan-sec{margin-top:20px;scroll-margin-top:16px;}
+  .plan-sec-h{display:flex;align-items:center;gap:10px;font-size:1.12rem;font-weight:800;color:var(--ink);
+    margin:0 0 10px;padding-bottom:7px;border-bottom:2px solid var(--water-wash);}
+  .plan-sec-n{display:inline-flex;width:25px;height:25px;flex:0 0 25px;border-radius:50%;
+    background:var(--water);color:#fff;font-size:.82rem;align-items:center;justify-content:center;}
+  .plan-stone{font-weight:700;color:var(--water-deep);margin:0 0 8px;}
+  /* App-Fußzeile (Jahr & Version) */
+  .appfoot{text-align:center;font-size:.74rem;letter-spacing:.3px;color:var(--ink-faint);
+    margin:26px 4px 10px;}
+  .footlink{font:inherit;background:none;border:none;padding:0;color:var(--water-deep);
+    text-decoration:underline;cursor:pointer;letter-spacing:inherit;}
+  .footlink:hover{color:var(--water);}
+  .footlink:focus-visible{outline:2px solid var(--water-bright);outline-offset:2px;border-radius:3px;}
+  @media print{ .appfoot{display:none;} }
+
+  /* ---------- Karten ---------- */
+  #screen{display:block;}
+  .card{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:26px 24px 22px;margin-bottom:16px;
+    animation:rise .34s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){.card{animation:none;}}
+
+  .eyebrow{
+    font-size:.72rem;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;
+    color:var(--water);margin:0 0 9px;display:flex;align-items:center;gap:7px;
+  }
+  h2.q{font-size:1.5rem;line-height:1.22;margin:0 0 8px;font-weight:800;letter-spacing:-.022em;color:var(--ink);}
+  .lead{color:var(--ink-soft);margin:0 0 18px;font-size:1.02rem;font-weight:500;}
+  .card p{margin:0 0 12px;}
+  .card p:last-child{margin-bottom:0;}
+  .card strong{font-weight:700;}
+
+  /* ---------- Auswahl-Schaltflächen ---------- */
+  .opts{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
+  .opt{
+    font:inherit;text-align:left;cursor:pointer;width:100%;
+    background:var(--sky);border:1.5px solid var(--line);
+    border-radius:var(--radius-s);padding:15px 16px;color:var(--ink);
+    display:flex;align-items:center;gap:13px;transition:.16s ease;
+    font-size:1.03rem;font-weight:600;min-height:56px;
+  }
+  .opt:hover{border-color:var(--water);background:#fff;transform:translateY(-1px);box-shadow:var(--shadow);}
+  .opt:active{transform:translateY(0);}
+  .opt:focus-visible{outline:3px solid var(--water-bright);outline-offset:2px;}
+  .opt .tick{
+    width:24px;height:24px;flex:0 0 24px;border-radius:7px;border:2px solid #c4d4d6;
+    display:grid;place-items:center;transition:.16s;background:#fff;
+  }
+  .opt.sel{border-color:var(--water);background:var(--water-wash-2);box-shadow:0 0 0 1px var(--water) inset;}
+  .opt.sel .tick{background:var(--water);border-color:var(--water);transform:scale(1.05);}
+  .opt.sel .tick::after{content:"✓";color:#fff;font-size:.85rem;font-weight:800;}
+  .opt .label{flex:1;font-weight:600;}
+  .opt .sub{display:block;font-size:.83rem;color:var(--ink-soft);margin-top:3px;font-weight:500;}
+  .opt.radio .tick{border-radius:50%;}
+
+  /* ---------- Buttons ---------- */
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center;}
+  .btn{
+    font:inherit;cursor:pointer;border-radius:12px;padding:14px 22px;font-size:1rem;font-weight:700;
+    border:1.5px solid transparent;transition:.16s ease;letter-spacing:-.01em;min-height:50px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn-primary{
+    background:linear-gradient(135deg,var(--water-bright),var(--water));color:#fff;
+    box-shadow:0 8px 20px -8px rgba(12,133,149,.7);
+  }
+  .btn-primary:hover{filter:brightness(1.05);transform:translateY(-1px);box-shadow:0 12px 26px -10px rgba(12,133,149,.8);}
+  .btn-primary:active{transform:translateY(0);}
+  .btn-primary[disabled]{opacity:.4;cursor:not-allowed;filter:none;transform:none;box-shadow:none;}
+  .btn-ghost{background:#fff;color:var(--water-deep);border-color:var(--line);}
+  .btn-ghost:hover{border-color:var(--water);background:var(--water-wash-2);}
+  .btn:focus-visible{outline:3px solid var(--water-bright);outline-offset:2px;}
+  .spacer{flex:1;}
+
+  /* ---------- Navigationsleiste unten ---------- */
+  .navbar{
+    position:sticky;bottom:0;z-index:20;margin:18px -16px 0;padding:12px 16px 16px;
+    background:linear-gradient(to top,var(--bg) 62%,rgba(231,238,240,0));
+  }
+  .navbar .wrap2{max-width:var(--maxw);margin:0 auto;display:flex;gap:10px;width:100%;}
+  .navbar .btn{flex:0 0 auto;padding:12px 18px;min-height:48px;font-size:.94rem;
+    box-shadow:0 4px 14px -8px rgba(11,40,46,.4);}
+
+  /* ---------- Hinweisboxen ---------- */
+  .note{
+    border-radius:var(--radius-s);padding:16px 18px;margin:16px 0;font-size:.98rem;
+    border:1px solid;font-weight:500;
+  }
+  .note h4{margin:0 0 7px;font-size:1rem;font-weight:800;letter-spacing:-.01em;
+    display:flex;align-items:center;gap:8px;}
+  .note p{margin:0 0 9px;}
+  .note p:last-child{margin-bottom:0;}
+  .note.amber{background:var(--amber-wash);border-color:var(--amber-line);color:#5e3c1c;}
+  .note.amber h4{color:var(--amber-deep);}
+  .note.water{background:var(--water-wash);border-color:#bfe0e5;color:var(--water-deep);}
+  .note.water h4{color:var(--water-deep);}
+  .note.ok{background:var(--ok-wash);border-color:var(--ok-line);color:#235e41;}
+  .note.ok h4{color:var(--ok);}
+  .note ul{margin:9px 0 0;padding-left:21px;}
+  .note li{margin:6px 0;}
+
+  /* ---------- Empfehlungsblöcke ---------- */
+  .rec{
+    border:1px solid var(--line);border-left:5px solid var(--water);
+    border-radius:var(--radius-s);padding:16px 18px;margin:12px 0;background:#fff;
+    box-shadow:var(--shadow);
+  }
+  .rec h4{margin:0 0 7px;font-size:1.08rem;font-weight:800;letter-spacing:-.01em;}
+  .rec .finding{
+    font-size:.7rem;font-weight:800;letter-spacing:.7px;text-transform:uppercase;
+    color:var(--water);display:inline-block;margin-bottom:5px;
+  }
+  .rec p{margin:0 0 9px;font-size:.97rem;font-weight:500;color:var(--ink-soft);}
+  .rec ul{font-weight:500;color:var(--ink-soft);}
+  .pill{
+    display:inline-block;font-size:.82rem;background:var(--amber-wash);color:var(--amber-deep);
+    border:1px solid var(--amber-line);border-radius:999px;padding:5px 13px;margin:4px 5px 0 0;font-weight:700;
+  }
+  .pill.diet{background:var(--ok-wash);color:#235e41;border-color:var(--ok-line);}
+  .pill.lab{background:var(--water-wash);color:var(--water-deep);border-color:#bfe0e5;}
+
+  .med-flag{
+    font-size:.84rem;color:var(--amber-deep);display:flex;gap:8px;align-items:flex-start;margin-top:10px;
+    background:var(--amber-wash);border:1px solid var(--amber-line);border-radius:10px;padding:9px 12px;font-weight:600;
+  }
+  .med-flag::before{content:"℞";font-weight:800;font-size:1rem;line-height:1.2;}
+
+  /* ---------- Scanner ---------- */
+  .scanbox{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    gap:7px;width:100%;
+    border:2px dashed #bcd3d6;border-radius:var(--radius-s);padding:26px 18px;text-align:center;
+    background:var(--water-wash-2);margin:10px 0 4px;transition:.16s;cursor:pointer;min-height:120px;
+  }
+  .scanbox:hover{border-color:var(--water);background:#fff;}
+  .scanbox.disabled{opacity:.5;cursor:not-allowed;pointer-events:none;}
+  .scanbox strong{font-size:1.04rem;font-weight:700;color:var(--ink);}
+  .scanbox p{font-size:.86rem;color:var(--ink-soft);margin:0;line-height:1.4;font-weight:500;}
+  .scan-icon{font-size:2rem;line-height:1;}
+  #scanFile{display:none;}
+  .preview{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;}
+  .preview img{width:66px;height:66px;object-fit:cover;border-radius:10px;border:1px solid var(--line);}
+  .scan-result{margin-top:14px;}
+  .scan-disc{font-size:.8rem;color:var(--ink-soft);line-height:1.5;
+    margin:10px 2px 2px;padding:9px 11px;background:var(--water-wash);
+    border-radius:9px;border:1px solid var(--line);}
+  .scan-disc strong{color:var(--ink);}
+  .spinner{
+    width:18px;height:18px;border:2.5px solid var(--water-wash);border-top-color:var(--water);
+    border-radius:50%;display:inline-block;animation:spin .8s linear infinite;vertical-align:-3px;margin-right:8px;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* ---------- Manuelle Werteingabe ---------- */
+  .fields{display:flex;flex-direction:column;gap:14px;margin:10px 0 2px;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field label{font-size:.94rem;font-weight:700;color:var(--ink);}
+  .field .hint{font-size:.79rem;color:var(--ink-faint);font-weight:500;}
+  .field-in{display:flex;align-items:stretch;}
+  .field-in input{
+    flex:1;font:inherit;font-size:1.02rem;font-weight:600;padding:12px 14px;border:1.5px solid var(--line);
+    border-radius:11px 0 0 11px;border-right:none;background:#fff;color:var(--ink);min-width:0;
+  }
+  .field-in input::placeholder{color:var(--ink-faint);font-weight:500;}
+  .field-in input:focus{outline:none;border-color:var(--water);}
+  .field-in input:focus + .unit{border-color:var(--water);}
+  .field-in .unit-select{
+    font:inherit;font-size:.86rem;color:var(--ink-soft);font-weight:600;
+    padding:12px 32px 12px 14px;border:1.5px solid var(--line);border-left:none;border-radius:0 11px 11px 0;
+    background:var(--sky) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' stroke='%2356696e' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 11px center;
+    -webkit-appearance:none;appearance:none;cursor:pointer;white-space:nowrap;
+  }
+  .field-in input:focus + .unit-select{border-color:var(--water);}
+  .field-in .unit-select:focus{outline:none;border-color:var(--water);}
+  .field-in .unit{
+    font-size:.86rem;color:var(--ink-soft);font-weight:600;
+    padding:12px 15px;border:1.5px solid var(--line);border-left:none;border-radius:0 11px 11px 0;
+    background:var(--sky);white-space:nowrap;display:flex;align-items:center;
+  }
+
+  /* ---------- Häufigkeits-Liste ---------- */
+  .freq{list-style:none;padding:0;margin:8px 0 0;}
+  .freq li{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;
+    border-bottom:1px solid var(--line-soft);font-size:.99rem;font-weight:600;}
+  .freq li:last-child{border-bottom:none;}
+  .freq .pct{font-weight:800;color:var(--water-deep);white-space:nowrap;}
+
+  /* ---------- Einverständnis ---------- */
+  .accept{
+    display:flex;gap:13px;align-items:flex-start;cursor:pointer;
+    background:var(--water-wash-2);border:1.5px solid #bfe0e5;border-radius:var(--radius-s);
+    padding:16px 17px;margin-top:8px;font-size:.97rem;font-weight:500;transition:.16s;
+  }
+  .accept:hover{border-color:var(--water);}
+  .accept input{margin-top:3px;width:22px;height:22px;flex:0 0 22px;accent-color:var(--water);cursor:pointer;}
+
+  /* ---------- Hero (Startseite) ---------- */
+  .emblem{
+    width:84px;height:84px;margin:2px auto 16px;border-radius:26px;
+    background:linear-gradient(150deg,var(--water-bright),var(--water-deep));
+    position:relative;box-shadow:0 16px 34px -14px rgba(7,92,104,.7);
+  }
+  .emblem::before{
+    content:"";position:absolute;left:50%;top:20px;width:34px;height:34px;background:#fff;
+    border-radius:0 50% 50% 50%;transform:translateX(-50%) rotate(45deg);
+    box-shadow:inset -5px 5px 0 rgba(12,133,149,.16);
+  }
+  .hero-center{text-align:center;}
+  .hero-center h2.q{font-size:1.7rem;}
+
+  /* ---------- Diverses ---------- */
+  .fine{font-size:.79rem;color:var(--ink-faint);margin-top:24px;text-align:center;line-height:1.55;font-weight:500;}
+  hr.soft{border:none;border-top:1px solid var(--line);margin:20px 0;}
+  .center{text-align:center;}
+  strong.key{color:var(--water-deep);font-weight:800;}
+  /* Eingebettete Logos */
+  .brandmark{
+    width:46px;height:46px;flex:0 0 46px;border-radius:14px;display:block;
+    box-shadow:0 6px 16px -6px rgba(7,92,104,.6);
+  }
+  .emblem-img{
+    width:84px;height:84px;display:block;margin:2px auto 16px;border-radius:26px;
+    box-shadow:0 16px 34px -14px rgba(7,92,104,.7);
+  }
+  .hint-note{font-size:.82rem;color:var(--water-deep);background:var(--water-wash-2);
+    border:1px solid #bfe0e5;border-radius:10px;padding:9px 12px;margin-top:10px;
+    display:flex;gap:8px;align-items:flex-start;font-weight:600;}
+  .hint-note::before{content:"ℹ";font-weight:800;}
+
+  /* ---------- Responsiv ---------- */
+  @media (max-width:480px){
+    body{padding:0 12px 96px;}
+    .card{padding:22px 18px 20px;}
+    h2.q{font-size:1.35rem;}
+    .hero-center h2.q{font-size:1.5rem;}
+    .btn{padding:13px 18px;}
+    .navbar .btn{padding:12px 14px;}
+  }
+  /* ---------- Glossar (Fachbegriff-Erklärungen) ---------- */
+  .gloss{border-bottom:1.5px dotted var(--water);cursor:help;}
+  .gloss .gi{font-size:.6em;font-weight:800;color:#fff;background:var(--water);
+    border-radius:50%;min-width:1.25em;height:1.25em;display:inline-flex;align-items:center;justify-content:center;
+    margin-left:.18em;vertical-align:.32em;font-style:normal;line-height:1;}
+  .gloss:focus{outline:2px solid var(--water);outline-offset:2px;border-radius:3px;}
+  #glossPop{position:absolute;z-index:9999;display:none;max-width:270px;
+    background:#0c3a42;color:#fff;font-size:.9rem;line-height:1.45;font-weight:500;
+    padding:11px 13px;border-radius:11px;box-shadow:0 12px 32px -8px rgba(0,0,0,.55);}
+  #glossPop.show{display:block;}
+  #glossPop::after{content:"";position:absolute;top:-7px;left:16px;border:7px solid transparent;border-top:0;border-bottom-color:#0c3a42;}
+  @media print{ .gloss{border:none;} .gloss .gi{display:none;} #glossPop{display:none !important;} }
+
+  #printArea{display:none;}
+  @media print{
+    .navbar,.prog,header.app,#screen{display:none !important;}
+    body{background:#fff;padding:0;}
+    #printArea{display:block;color:#16292e;font-size:11pt;line-height:1.5;padding:6mm;}
+    #printArea h1{font-size:18pt;margin:0 0 2pt;}
+    #printArea .ph-sub{font-size:9pt;color:#555;margin:0 0 10pt;}
+    #printArea h2{font-size:12.5pt;margin:14pt 0 4pt;border-bottom:1px solid #ccc;padding-bottom:2pt;}
+    #printArea h3{font-size:11pt;margin:9pt 0 2pt;}
+    #printArea p{margin:3pt 0;}
+    #printArea ul{margin:3pt 0;padding-left:16pt;}
+    #printArea li{margin:1.5pt 0;}
+    #printArea .ph-block{break-inside:avoid;margin:4pt 0 8pt;}
+    #printArea .ph-med{font-size:9.5pt;color:#9c4f2c;margin-top:2pt;}
+    #printArea .ph-tag{display:inline-block;border:1px solid #aaa;border-radius:3pt;padding:0 4pt;margin:1pt 3pt 0 0;font-size:9pt;}
+    #printArea .ph-note{border:1px solid #bbb;border-radius:4pt;padding:6pt 8pt;margin:4pt 0;background:#f5f5f5;font-size:10pt;}
+    #printArea .ph-foot{margin-top:14pt;border-top:1px solid #ccc;padding-top:6pt;font-size:8.5pt;color:#666;}
+    #printArea .ph-lines{margin-top:4pt;}
+    #printArea .ph-line{border-bottom:1px solid #bbb;height:22pt;}
+    @page{margin:12mm;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="app">
+    <img id="brandMark" class="brandmark" alt="" aria-hidden="true">
+    <div class="brand">
+      <h1>Wuppertaler Steinkompass</h1>
+      <p>Ihr persönlicher Leitfaden zur Vorbeugung von Nierensteinen</p>
+    </div>
+  </header>
+
+  <div class="prog" id="crumbs"></div>
+  <main id="screen" aria-live="polite"></main>
+  <footer class="appfoot">© 2026 · Version 1.0 · <button type="button" class="footlink" id="aboutLink">Informationen</button></footer>
+</div>
+
+<div class="navbar" id="navbar" hidden>
+  <div class="wrap2">
+    <button class="btn btn-ghost" id="backBtn">← Zurück</button>
+    <button class="btn btn-ghost" id="homeBtn">Neu starten</button>
+    <div class="spacer"></div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<script>
+/* ============================================================
+   WUPPERTALER STEINKOMPASS – Patienten-Leitfaden zur Rezidivprophylaxe / Metaphylaxe
+   Der Entscheidungsbaum läuft vollständig offline.
+   Keine Speicherung von Patientendaten.
+   ============================================================ */
+
+/* ------------------------------------------------------------
+   FOTO-SCANNER – Konfiguration
+   Der KI-Foto-Scanner braucht eine Online-Verbindung zu einem
+   Auswertungs-Server. Er funktioniert NICHT, wenn die Datei lokal
+   (file://) geöffnet wird. Über die folgenden Einstellungen lässt
+   sich das Verhalten steuern:
+     enabled  : false = Scanner komplett ausblenden (reiner Offline-Betrieb)
+     endpoint : Server-Adresse für die Auswertung. Standard ist die
+                Anthropic-API (funktioniert in der Claude-Umgebung).
+                Für eigenes Hosting hier die URL Ihres Server-Proxys
+                eintragen, der den API-Schlüssel sicher verwahrt.
+   ------------------------------------------------------------ */
+const SCANNER = {
+  enabled: true,
+  endpoint: 'https://steinkompass-proxy.sv2p99wbs8.workers.dev'
+};
+/* Scanner immer anzeigen, sobald aktiviert (unabhängig davon, wie die Seite
+   ausgeliefert wird). Das eigentliche Scannen benötigt den eingerichteten Proxy. */
+function scannerAvailable(){
+  return SCANNER.enabled;
+}
+
+/* Eingebettetes App-Icon (base64, damit die Datei offline bleibt) */
+const LOGO_ICON = 'data:image/png;base64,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';
+
+const screen  = document.getElementById('screen');
+const crumbs  = document.getElementById('crumbs');
+const navbar  = document.getElementById('navbar');
+const backBtn = document.getElementById('backBtn');
+const homeBtn = document.getElementById('homeBtn');
+
+/* Navigations-Stapel: jeder Eintrag ist ein Screen-Bezeichner + Kontext */
+let stack = [];
+const state = {
+  highRisk: null,      // 'ja' | 'nein' | 'unklar'
+  stone: null,         // Steinart-Schlüssel
+  diagDone: null       // 'ja' | 'nein'
+};
+
+function go(id, ctx){
+  stack.push({id, ctx: ctx||{}});
+  render();
+}
+function back(){
+  if(stack.length>1){ stack.pop(); render(); }
+}
+function home(){
+  stack = [{id:'intro', ctx:{}}];
+  render();
+}
+backBtn.onclick = back;
+homeBtn.onclick = home;
+
+/* ============================================================
+   GLOSSAR – Fachbegriffe mit antippbarer Ein-Satz-Erklärung
+   ============================================================ */
+const GLOSSARY = [
+  {t:'Kalziumhydrogenphosphat-Dihydrat', d:'Chemischer Name für Brushit, eine Unterform der Kalziumphosphat-Steine.'},
+  {t:'renal-tubuläre Azidose', d:'Eine Störung, bei der die Niere den Urin nicht richtig ansäuern kann – der Urin bleibt zu basisch.'},
+  {t:'Hyperparathyreoidismus', d:'Eine Überfunktion der Nebenschilddrüsen, die den Kalziumspiegel im Blut erhöht.'},
+  {t:'Hydrochlorothiazid', d:'Ein entwässerndes Medikament (Thiazid), das die Kalziummenge im Urin senkt.'},
+  {t:'Natriumbikarbonat', d:'„Natron" – hebt den Urin-pH an, macht den Urin also weniger sauer.'},
+  {t:'Karbonatapatit', d:'Die häufigere Unterform der Kalziumphosphat-Steine (auch „Dahllit").'},
+  {t:'Antibiogramm', d:'Labortest, der zeigt, welches Antibiotikum gegen die gefundenen Bakterien wirkt.'},
+  {t:'Allopurinol', d:'Ein Medikament, das die Harnsäure im Körper senkt.'},
+  {t:'L-Methionin', d:'Ein Medikament, das den Urin ansäuert (den Urin-pH senkt).'},
+  {t:'Metaphylaxe', d:'Maßnahmen, die nach einem Stein gezielt neuen Steinen vorbeugen sollen (auch Rezidivprophylaxe genannt).'},
+  {t:'Alkalizitrat', d:'Ein Medikament, das den Urin weniger sauer macht und vor bestimmten Steinen schützt.'},
+  {t:'Zystinurie', d:'Eine angeborene Stoffwechselstörung mit vermehrter Zystin-Ausscheidung im Urin.'},
+  {t:'Urinkultur', d:'Untersuchung, bei der im Urin nach Bakterien gesucht und der Erreger bestimmt wird.'},
+  {t:'Tiopronin', d:'Ein Medikament, das bei Zystin-Steinen die Zystin-Konzentration im Urin senkt.'},
+  {t:'Struvit', d:'Sogenannter Infektstein, der durch harnstoffspaltende Bakterien im Urin entsteht.'},
+  {t:'Dahllit', d:'Anderer Name für Karbonatapatit.'},
+  {t:'Brushit', d:'Eine Hochrisiko-Unterform der Kalziumphosphat-Steine (Kalziumhydrogenphosphat-Dihydrat).'},
+  {t:'Oxalat', d:'Ein Stoff aus der Nahrung (z. B. Spinat, Rhabarber, Nüsse), der Kalziumsteine fördern kann.'},
+  {t:'Zitrat', d:'Ein natürlicher Schutzstoff im Urin, der die Steinbildung hemmt.'},
+  {t:'Harnsäure', d:'Ein Abbauprodukt des Körpers; zu viel davon kann Steine fördern.'},
+  {t:'Urin-pH', d:'Maß dafür, wie sauer oder basisch der Urin ist.'},
+  {t:'Thiazid', d:'Eine Gruppe entwässernder Medikamente, die die Kalziummenge im Urin senken.'},
+  {t:'RTA', d:'Abkürzung für renal-tubuläre Azidose – eine Übersäuerungsstörung der Niere.'}
+];
+function escReg(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+let _glossUsed=null;
+function glossReset(){ _glossUsed=new Set(); }
+function gloss(html){
+  if(html==null) return html;
+  const used=_glossUsed||new Set();
+  const parts=String(html).split(/(<[^>]+>)/);
+  for(let i=0;i<parts.length;i++){
+    if(parts[i].charAt(0)==='<') continue;          // Tags unangetastet lassen
+    parts[i]=_glossText(parts[i],used);
+  }
+  return parts.join('');
+}
+function _glossText(text, used){
+  let out='', rest=text, guard=0;
+  while(guard++<50){
+    let best=null;
+    for(const g of GLOSSARY){
+      if(used.has(g.t)) continue;
+      const re=new RegExp('(^|[^0-9A-Za-zÄÖÜäöüß])('+escReg(g.t)+')(?![0-9A-Za-zÄÖÜäöüß])','i');
+      const m=re.exec(rest);
+      if(m){ const idx=m.index+m[1].length; if(best===null||idx<best.idx) best={g,idx}; }
+    }
+    if(!best){ out+=rest; break; }
+    const matched=rest.substr(best.idx,best.g.t.length);
+    out+=rest.slice(0,best.idx)+
+      '<span class="gloss" tabindex="0" role="button" aria-label="Erklärung: '+escapeHtml(best.g.t)+'" data-def="'+escapeHtml(best.g.d)+'">'+
+      matched+'<sup class="gi">i</sup></span>';
+    used.add(best.g.t);
+    rest=rest.slice(best.idx+best.g.t.length);
+  }
+  return out;
+}
+
+/* ============================================================
+   MYTHEN-CHECK – kurze Richtigstellungen ("Stimmt das?")
+   ============================================================ */
+const MYTHS=[
+  {q:'„Bei Nierensteinen muss ich Kalzium meiden."',
+   a:'Das ist ein verbreiteter Irrtum. Eine <strong>normale Kalziumzufuhr</strong> (etwa 1–1,2 g pro Tag) schützt sogar vor den häufigsten Kalziumoxalat-Steinen, weil Kalzium das Oxalat schon im Darm bindet. Stark kalziumarme Kost kann das Steinrisiko eher erhöhen.'},
+  {q:'„Viel trinken ist eher Nebensache."',
+   a:'Im Gegenteil – eine ausreichende Trinkmenge ist die <strong>wirksamste und einfachste</strong> Einzelmaßnahme. Ziel sind etwa 2–2,5 Liter Urin pro Tag, gleichmäßig über den Tag verteilt.'},
+  {q:'„Bier hilft, Steine auszuspülen."',
+   a:'Ein Mythos. Hilfreich ist Flüssigkeit allgemein – am besten Wasser oder harnneutrale Getränke. Alkohol entwässert eher und ist zur Vorbeugung nicht geeignet.'},
+  {q:'„Ohne Beschwerden ist alles in Ordnung."',
+   a:'Nicht unbedingt. Steine können lange unbemerkt wachsen. Deshalb sind Vorbeugung und vereinbarte Kontrollen auch dann sinnvoll, wenn Sie gerade keine Beschwerden haben.'},
+  {q:'„Nahrungsergänzungsmittel können nicht schaden."',
+   a:'Vorsicht: Hochdosiertes Vitamin C kann die Oxalat-Bildung steigern, und Kalzium- oder Vitamin-D-Präparate sollten nur nach Absprache eingenommen werden. Besprechen Sie auch frei verkäufliche Mittel mit Ihrer Ärztin oder Ihrem Arzt.'},
+  {q:'„Einmal Stein – dagegen kann man ohnehin nichts machen."',
+   a:'Falsch. Gerade hier lässt sich viel bewirken: Mit gezielter Vorbeugung sinkt das Risiko für neue Steine deutlich.'}
+];
+
+/* Schritt-Zuordnung für die Fortschrittsanzeige (6 sichtbare Schritte) */
+const STEP_TOTAL = 4;
+const STEPS = {
+  risk:{n:1,label:'Ihr Risiko'}, riskResult:{n:1,label:'Ihr Risiko'},
+  stoneKnown:{n:2,label:'Steinart'}, caphType:{n:2,label:'Steinart'},
+  diag:{n:3,label:'Ihre Befunde'}, findings:{n:3,label:'Ihre Befunde'},
+  plan:{n:4,label:'Ihr Plan'},
+  finish:{n:4,label:'Geschafft',done:true}
+};
+
+function render(){
+  const top = stack[stack.length-1];
+  const fn = SCREENS[top.id];
+  screen.innerHTML = '';
+  navbar.hidden = (top.id === 'intro');
+  backBtn.disabled = (stack.length<=1);
+
+  // Fortschritt (Wasserstand)
+  const step = STEPS[top.id];
+  if(!step){
+    crumbs.className='prog hidden';
+    crumbs.innerHTML='';
+  }else{
+    crumbs.className='prog';
+    const pct = step.done ? 100 : Math.round(step.n/STEP_TOTAL*100);
+    const stepTxt = step.done ? 'Fertig' : `Schritt ${step.n} von ${STEP_TOTAL}`;
+    // besuchte Schritte (im Stack vorhanden) ermitteln -> anklickbar
+    const visited = new Set();
+    stack.forEach(s=>{ const st=STEPS[s.id]; if(st) visited.add(st.n); });
+    let dots='';
+    for(let i=1;i<=STEP_TOTAL;i++){
+      let state;
+      if(i===step.n) state='now';
+      else if(i<step.n) state = visited.has(i) ? 'done' : 'skip';
+      else state='todo';
+      const can = visited.has(i) && i!==step.n;   // nur besuchte, nicht der aktuelle
+      dots += `<button type="button" class="pdot ${state}${can?' can':''}" data-step="${i}"`+
+              `${can?` aria-label="Zurück zu Schritt ${i}"`:' tabindex="-1" aria-hidden="true"'}>${i}</button>`;
+    }
+    crumbs.innerHTML =
+      `<div class="prog-head"><span class="prog-step">${stepTxt}</span>`+
+      `<span class="prog-label">${step.label}</span></div>`+
+      `<div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>`+
+      `<div class="prog-dots">${dots}</div>`;
+  }
+
+  fn.view(top.ctx);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* Zu einem bereits besuchten Schritt zurückspringen */
+function jumpToStep(n){
+  for(let i=0;i<stack.length;i++){
+    const s=STEPS[stack[i].id];
+    if(s && s.n===n){ stack=stack.slice(0,i+1); render(); return; }
+  }
+}
+
+/* ---------- kleine Bau-Helfer ---------- */
+function el(tag, cls, html){
+  const e=document.createElement(tag);
+  if(cls) e.className=cls;
+  if(html!=null) e.innerHTML=html;
+  return e;
+}
+function card(){ const c=el('div','card'); screen.appendChild(c); return c; }
+function primaryRow(c, label, onClick, enabled){
+  const row=el('div','row');
+  const b=el('button','btn btn-primary',label);
+  b.disabled = enabled===false;
+  b.onclick=onClick;
+  row.appendChild(el('div','spacer'));
+  row.appendChild(b);
+  c.appendChild(row);
+  return b;
+}
+
+/* ============================================================
+   INHALTSDATEN
+   ============================================================ */
+
+/* Steinarten + Häufigkeiten (Patienten-Formulierung) */
+const STONES = [
+  {key:'caox',  name:'Kalziumoxalat-Stein',   freq:'70–85 %',  freqNum:'häufigster Stein', note:'Mit Abstand am häufigsten.'},
+  {key:'caph',  name:'Kalziumphosphat-Stein', freq:'ca. 6 %',  freqNum:'eher selten'},
+  {key:'uric',  name:'Harnsäure-Stein',       freq:'10–15 %',  freqNum:'recht häufig'},
+  {key:'amur',  name:'Ammoniumurat-Stein',    freq:'unter 1 %',freqNum:'sehr selten'},
+  {key:'stru',  name:'Struvit-/Infekt-Stein', freq:'5–10 %',   freqNum:'durch Harnwegsinfekte'},
+  {key:'cyst',  name:'Zystin-Stein',          freq:'ca. 0,5 %',freqNum:'sehr selten, erblich'},
+  {key:'rare',  name:'Seltener Stein / unklar',freq:'unter 0,5 %',freqNum:'z. B. Xanthin, Medikamentenstein'}
+];
+
+/* ------------------------------------------------------------
+   Steinspezifische Empfehlungen je Auffälligkeit (Abb. 7–12)
+   Jede Auffälligkeit -> Patienten-erklärung + Maßnahmen.
+   'meds' werden grundsätzlich als verschreibungspflichtig markiert.
+   ------------------------------------------------------------ */
+const THERAPY = {
+  caox: {
+    title:'Kalziumoxalat-Steine',
+    heading:'Vorbeugung bei Kalziumoxalat-Steinen',
+    intro:'Bei diesen Steinen ist die wichtigste Grundlage immer die allgemeine Vorbeugung (siehe Abschnitt „Gilt für alle Steinarten"). Zusätzlich richtet sich die gezielte Vorbeugung danach, was in Ihrer Stoffwechsel-Untersuchung auffällig war.',
+    findings:[
+      {key:'hcalc1',label:'Zu viel Kalzium im Urin (leicht erhöht, 5–8 mmol/Tag)',
+        diet:['Kochsalz reduzieren (< 6 g/Tag)','Eiweiß moderat halten'],
+        meds:['Alkalizitrat 9–12 g/Tag','oder Natriumbikarbonat'],
+        explain:'Über den Urin geht mehr Kalzium verloren als üblich. Alkalizitrat kann helfen, die Kristallbildung zu bremsen.'},
+      {key:'hcalc2',label:'Deutlich zu viel Kalzium im Urin (über 8 mmol/Tag)',
+        diet:['Kochsalz reduzieren (< 6 g/Tag)'],
+        meds:['Hydrochlorothiazid 25–50 mg/Tag'],
+        explain:'Bei stark erhöhter Kalziumausscheidung kann ein entwässerndes Mittel (Thiazid) die Kalziummenge im Urin senken.'},
+      {key:'hypocit',label:'Zu wenig Zitrat im Urin (unter 1,7 mmol/Tag)',
+        diet:['Zitrusfrüchte / Zitronensaft können unterstützen'],
+        meds:['Alkalizitrat 9–12 g/Tag (Ziel Urin-pH unter 7)'],
+        explain:'Zitrat schützt vor Steinbildung. Ist davon zu wenig vorhanden, kann Alkalizitrat den Spiegel anheben.'},
+      {key:'hyperox',label:'Zu viel Oxalat im Urin (über 0,5 mmol/Tag)',
+        diet:['Oxalatreiche Lebensmittel reduzieren (z. B. Rhabarber, Spinat, Mangold, Rote Bete, Nüsse, Schokolade, schwarzer Tee)','Ausreichend Kalzium zu den Mahlzeiten (bindet Oxalat im Darm)'],
+        meds:['Magnesium 200–400 mg/Tag','bei Werten 0,5–1 mmol/Tag: Alkalizitrat 9–12 g/Tag','bei über 1 mmol/Tag: zusätzlich Vitamin B6 (Pyridoxin), Start ca. 5 mg/kg Körpergewicht'],
+        explain:'Oxalat bildet zusammen mit Kalzium die Steine. Über die Ernährung und ggf. Magnesium/Vitamin B6 lässt sich gegensteuern.'},
+      {key:'hyperur',label:'Zu viel Harnsäure im Urin (über 4 mmol/Tag)',
+        diet:['Weniger Fleisch, Innereien und Alkohol','purinarme Kost'],
+        meds:['Alkalizitrat 9–12 g/Tag plus Allopurinol 100 mg/Tag'],
+        explain:'Harnsäure-Kristalle können die Kalziumoxalat-Steinbildung anstoßen. Allopurinol senkt die Harnsäure.'},
+      {key:'hyperur2',label:'Zu viel Harnsäure im Urin UND erhöhte Harnsäure im Blut',
+        diet:['purinarme Kost','Alkohol meiden'],
+        meds:['Alkalizitrat 9–12 g/Tag plus Allopurinol 100–300 mg/Tag'],
+        explain:'Sind Urin- und Blutwerte erhöht, wird Allopurinol meist höher dosiert.'},
+      {key:'hypomag',label:'Zu wenig Magnesium im Urin (unter 3 mmol/Tag)',
+        diet:['magnesiumreiche Ernährung'],
+        meds:['Magnesium 200–400 mg/Tag'],
+        explain:'Magnesium wirkt als natürlicher Schutzfaktor gegen Steine.'}
+    ]
+  },
+  caph: {
+    title:'Kalziumphosphat-Steine',
+    heading:'Vorbeugung bei Kalziumphosphat-Steinen',
+    intro:'Die genaue Unterart steht in Ihrer Steinanalyse. Solange sie nicht bekannt ist, gelten die folgenden allgemeinen Punkte.',
+    findings:[
+      {key:'hcalc1',label:'Zu viel Kalzium im Urin (leicht erhöht, 5–8 mmol/Tag) und/oder Übersäuerung',
+        diet:['Kochsalz reduzieren'],
+        meds:['Alkalizitrat 9–12 g/Tag'],
+        explain:'Alkalizitrat unterstützt das Gleichgewicht im Urin.'},
+      {key:'hcalc2',label:'Deutlich zu viel Kalzium im Urin (über 8 mmol/Tag)',
+        diet:['Kochsalz reduzieren'],
+        meds:['Alkalizitrat plus Hydrochlorothiazid 25–50 mg/Tag'],
+        explain:'Das Thiazid senkt die Kalziummenge, Alkalizitrat ergänzt.'},
+      {key:'highph',label:'Dauerhaft hoher Urin-pH (über 5,8)',
+        diet:[],
+        meds:['nach Ausschluss von Infekt und Übersäuerung (RTA): L-Methionin, um den Urin-pH auf 5,8–6,2 einzustellen'],
+        explain:'Ein zu hoher (alkalischer) Urin-pH fördert Kalziumphosphat-Steine. Wichtig ist, vorher einen Harnwegsinfekt und eine renal-tubuläre Azidose auszuschließen.'},
+      {key:'hcalciemia',label:'Erhöhtes Kalzium im Blut',
+        diet:[],
+        meds:[],
+        lab:'Hier sollte eine Überfunktion der Nebenschilddrüse (Hyperparathyreoidismus) ärztlich abgeklärt werden.',
+        explain:'Erhöhtes Blut-Kalzium braucht eine ärztliche Ursachensuche.'},
+      {key:'infect',label:'Harnwegsinfekt nachgewiesen',
+        diet:[],
+        meds:['gezielte Antibiotika nach ärztlicher Anordnung'],
+        explain:'Ein Infekt sollte gezielt behandelt werden.'}
+    ]
+  },
+  caph_apatite: {
+    title:'Kalziumphosphat-Steine (Karbonatapatit/Dahllit)',
+    heading:'Vorbeugung bei Karbonatapatit-Steinen (Dahllit)',
+    intro:'Karbonatapatit (auch „Dahllit" genannt) ist die häufigere Form der Kalziumphosphat-Steine. Sie hängt oft mit einem zu hohen Urin-pH, Harnwegsinfekten, einer Übersäuerungsstörung der Niere (renal-tubuläre Azidose) oder einer Nebenschilddrüsen-Überfunktion zusammen.',
+    findings:[
+      {key:'hcalc1',label:'Zu viel Kalzium im Urin (leicht erhöht, 5–8 mmol/Tag) und/oder Übersäuerung',
+        diet:['Kochsalz reduzieren'],
+        meds:['Alkalizitrat 9–12 g/Tag'],
+        explain:'Alkalizitrat unterstützt das Gleichgewicht im Urin.'},
+      {key:'hcalc2',label:'Deutlich zu viel Kalzium im Urin (über 8 mmol/Tag)',
+        diet:['Kochsalz reduzieren'],
+        meds:['Alkalizitrat plus Hydrochlorothiazid 25–50 mg/Tag'],
+        explain:'Das Thiazid senkt die Kalziummenge, Alkalizitrat ergänzt.'},
+      {key:'highph',label:'Dauerhaft hoher Urin-pH (über 5,8)',
+        diet:[],
+        meds:['nach Ausschluss von Infekt und Übersäuerung (RTA): L-Methionin, um den Urin-pH auf 5,8–6,2 einzustellen'],
+        explain:'Ein zu hoher (alkalischer) Urin-pH fördert diese Steine. Wichtig ist, vorher einen Harnwegsinfekt und eine renal-tubuläre Azidose auszuschließen.'},
+      {key:'hcalciemia',label:'Erhöhtes Kalzium im Blut',
+        diet:[],
+        meds:[],
+        lab:'Hier sollte eine Überfunktion der Nebenschilddrüse (Hyperparathyreoidismus) ärztlich abgeklärt werden.',
+        explain:'Erhöhtes Blut-Kalzium braucht eine ärztliche Ursachensuche.'},
+      {key:'infect',label:'Harnwegsinfekt nachgewiesen',
+        diet:[],
+        meds:['gezielte Antibiotika nach ärztlicher Anordnung'],
+        explain:'Ein Infekt sollte gezielt behandelt werden.'}
+    ]
+  },
+  caph_brushite: {
+    title:'Kalziumphosphat-Steine (Brushit)',
+    heading:'Vorbeugung bei Brushit-Steinen',
+    intro:'Brushit (Kalziumhydrogenphosphat-Dihydrat) ist eine Hochrisiko-Form der Kalziumphosphat-Steine und braucht eine besonders konsequente Vorbeugung.',
+    fixed:{
+      steps:[
+        {h:'Wichtige Vorab-Abklärung',t:'Vor der gezielten Vorbeugung sollten eine Überfunktion der Nebenschilddrüse (Hyperparathyreoidismus) und eine Übersäuerungsstörung der Niere (renal-tubuläre Azidose) ärztlich ausgeschlossen werden.'}
+      ]
+    },
+    findings:[
+      {key:'hcalc2',label:'Zu viel Kalzium im Urin (über 8 mmol/Tag)',
+        diet:['Kochsalz reduzieren'],
+        meds:['Hydrochlorothiazid 25–50 mg/Tag'],
+        explain:'Bei Brushit-Steinen senkt ein entwässerndes Mittel (Thiazid) die Kalziummenge im Urin.'}
+    ]
+  },
+  uric: {
+    title:'Harnsäure-Steine',
+    heading:'Vorbeugung bei Harnsäure-Steinen',
+    intro:'Harnsäure-Steine entstehen vor allem bei zu saurem Urin und/oder zu viel Harnsäure. Eine Besonderheit: bestehende Harnsäure-Steine lassen sich oft allein durch Anheben des Urin-pH wieder auflösen (Chemolitholyse).',
+    findings:[
+      {key:'acid',label:'Dauerhaft zu saurer Urin (Urin-pH unter 5,8 / „Säurestarre")',
+        diet:['purinarme Kost','reichlich trinken'],
+        meds:['Alkalizitrat oder Natriumbikarbonat, dosiert nach Urin-pH','Zur Auflösung vorhandener Steine: Ziel-pH 7,0–7,2','Zur Vorbeugung: Ziel-pH 6,5–6,8'],
+        explain:'Ein zu saurer Urin lässt Harnsäure auskristallisieren. Wird der Urin durch Alkalizitrate gezielt weniger sauer gemacht, können vorhandene Steine sich auflösen und neue verhindert werden.'},
+      {key:'hyperur',label:'Zu viel Harnsäure im Urin (über 4 mmol/Tag), ohne erhöhte Blut-Harnsäure',
+        diet:['weniger Fleisch, Innereien, Alkohol'],
+        meds:['Allopurinol 100 mg/Tag'],
+        explain:'Allopurinol senkt die Harnsäureproduktion.'},
+      {key:'hyperur2',label:'Zu viel Harnsäure im Urin UND erhöhte Harnsäure im Blut',
+        diet:['purinarme Kost'],
+        meds:['Allopurinol 100–300 mg/Tag'],
+        explain:'Bei gleichzeitig erhöhtem Blutwert wird höher dosiert.'}
+    ]
+  },
+  amur: {
+    title:'Ammoniumurat-Steine',
+    heading:'Vorbeugung bei Ammoniumurat-Steinen',
+    intro:'Diese seltenen Steine entstehen oft im Zusammenhang mit Harnwegsinfekten, Mangelernährung oder stark harnsäurereicher vegetarischer Kost.',
+    findings:[
+      {key:'infect',label:'Harnwegsinfekt nachgewiesen (Urin-pH über 6,5)',
+        diet:[],
+        meds:['gezielte Antibiotika nach ärztlicher Anordnung'],
+        explain:'Der auslösende Infekt sollte gezielt behandelt werden.'},
+      {key:'noinfect',label:'Hoher Urin-pH (über 6,5), aber kein Infekt',
+        diet:[],
+        meds:['L-Methionin, um den Urin anzusäuern (Ziel-pH 5,8–6,2)'],
+        explain:'Ein zu basischer Urin wird vorsichtig angesäuert.'},
+      {key:'hyperur',label:'Zu viel Harnsäure im Urin',
+        diet:['purinarme Kost'],
+        meds:['Allopurinol (alternativ Febuxostat)'],
+        explain:'Senkt die Harnsäurespiegel in Blut und/oder Urin.'}
+    ]
+  },
+  stru: {
+    title:'Struvit- / Infekt-Steine',
+    heading:'Vorbeugung bei Struvit- / Infekt-Steinen',
+    intro:'Struvit-Steine („Infektsteine") werden durch bestimmte Bakterien im Urin verursacht.',
+    preNote:{
+      title:'Zuerst: erweiterte Untersuchung empfohlen',
+      body:'Bei Infektsteinen sollte zunächst eine erweiterte Untersuchung erfolgen. Dazu gehören ein <strong>Urin-pH-Tagesprofil</strong>, eine <strong>Urinkultur mit Antibiogramm</strong> (Test, welches Antibiotikum wirkt) und – falls Steine entfernt wurden – eine <strong>mikrobiologische Untersuchung der Steine</strong>. So lässt sich der auslösende Infekt gezielt behandeln.'
+    },
+    fixed:{
+      steps:[
+        {h:'Steine vollständig entfernen',t:'Eine vollständige operative Entfernung aller Steinanteile wird angestrebt – sonst bleiben Bakterien-„Nester" zurück.'},
+        {h:'Infekt gezielt behandeln',t:'Eine gezielte Antibiotika-Therapie nach Antibiogramm, ggf. auch vorbeugend, ist zentral.', med:true},
+        {h:'Bei wiederholten Steinen ansäuern',t:'Kommt es trotzdem zu neuen Steinen, kann L-Methionin den Urin ansäuern (Ziel-pH 5,8–6,2).', med:true}
+      ]
+    }
+  },
+  cyst: {
+    title:'Zystin-Steine',
+    heading:'Vorbeugung bei Zystin-Steinen',
+    intro:'Zystin-Steine beruhen auf einer angeborenen Stoffwechselstörung (Zystinurie). Die Vorbeugung steht auf drei Säulen.',
+    fixed:{
+      steps:[
+        {h:'Sehr viel trinken',t:'Sehr hohe Trinkmenge mit dem Ziel einer <strong>Urinproduktion</strong> von mehr als 3,5 Litern pro Tag bei Erwachsenen (bei Kindern ist die Zielmenge geringer und richtet sich nach der Körpergröße – sie wird ärztlich festgelegt).'},
+        {h:'Alkalisierung des Urins (Anhebung des Urin-pH-Werts)',t:'Alkalizitrat oder Natriumbikarbonat, um den Urin-pH dauerhaft über 7,5 zu halten.', med:true}
+      ]
+    },
+    findings:[
+      {key:'low',label:'Zystin im Urin unter 3 mmol/Tag',
+        diet:[],
+        meds:['Tiopronin – nur, falls trotz Trinken und Alkalisierung des Urins (Anhebung des Urin-pH-Werts) weiter Steine auftreten'],
+        explain:'Solange die Ausscheidung niedriger ist, reicht oft Trinken plus Alkalisierung des Urins (Anhebung des Urin-pH-Werts).'},
+      {key:'high',label:'Zystin im Urin über 3 mmol/Tag',
+        diet:[],
+        meds:['Tiopronin 2× 250 mg/Tag, bis maximal 2 g/Tag'],
+        explain:'Bei höherer Ausscheidung wird zusätzlich Tiopronin eingesetzt.'}
+    ]
+  },
+  rare: {
+    title:'Seltene Steine',
+    heading:'Vorbeugung bei seltenen Steinen',
+    intro:'Zu den seltenen Steinen zählen z. B. Xanthin-Steine, 2,8-Dihydroxyadenin-Steine, Matrix-Steine und durch Medikamente ausgelöste Steine. Für diese Steine gibt es keine einfache Standard-Empfehlung.',
+    rareNote:true
+  }
+};
+
+/* ------------------------------------------------------------
+   Manuelle Werteingabe je Steinart.
+   Jedes Feld wertet den eingegebenen Wert aus und liefert die
+   passenden Auffälligkeits-Schlüssel (siehe THERAPY.findings).
+   Komma wird als Dezimaltrennzeichen akzeptiert.
+   ------------------------------------------------------------ */
+const num = v => { const n=parseFloat(String(v).replace(',','.').trim()); return isNaN(n)?null:n; };
+
+/* Umrechnung mg -> mmol (= 1/Molmasse) bzw. mg/dl -> mmol/l, zur Prüfung:
+   Calcium 40,08 · Oxalat 88,02 · Zitrat (Zitronensäure) 192,12 · Harnsäure 168,11
+   · Magnesium 24,305 · Cystin 240,30 · Serum-Calcium (mg/dl->mmol/l) = 1/4,008
+   Die ev-Funktion erhält den bereits in die Leitlinien-Einheit (mmol bzw. pH)
+   umgerechneten Wert. */
+const MG = {ca:1/40.08, ox:1/88.02, cit:1/192.12, hs:1/168.11, mg:1/24.305, cyst:1/240.30, cab:1/4.008};
+
+const INPUTS = {
+  caox:[
+    {id:'ca', label:'Kalzium im 24-Stunden-Urin', ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
+      units:[{u:'mmol/24h',f:1,hint:'Normal meist unter 5'},{u:'mg/24h',f:MG.ca,hint:'Normal meist unter ~200'}]},
+    {id:'cit', label:'Zitrat im 24-Stunden-Urin', ev:n=>n<1.7?['hypocit']:[],
+      units:[{u:'mmol/24h',f:1,hint:'Zu wenig unter 1,7'},{u:'mg/24h',f:MG.cit,hint:'Zu wenig unter ~325'}]},
+    {id:'ox', label:'Oxalat im 24-Stunden-Urin', ev:n=>n>0.5?['hyperox']:[],
+      units:[{u:'mmol/24h',f:1,hint:'Zu viel ab 0,5'},{u:'mg/24h',f:MG.ox,hint:'Zu viel ab ~44'}]},
+    {id:'hs', label:'Harnsäure im 24-Stunden-Urin', ev:n=>n>4?['hyperur']:[],
+      units:[{u:'mmol/24h',f:1,hint:'Zu viel ab 4'},{u:'mg/24h',f:MG.hs,hint:'Zu viel ab ~670'}]},
+    {id:'mg', label:'Magnesium im 24-Stunden-Urin', ev:n=>n<3?['hypomag']:[],
+      units:[{u:'mmol/24h',f:1,hint:'Zu wenig unter 3'},{u:'mg/24h',f:MG.mg,hint:'Zu wenig unter ~73'}]}
+  ],
+  caph:[
+    {id:'ca', label:'Kalzium im 24-Stunden-Urin', ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
+      units:[{u:'mmol/24h',f:1,hint:'Normal meist unter 5'},{u:'mg/24h',f:MG.ca,hint:'Normal meist unter ~200'}]},
+    {id:'ph', label:'Urin-pH (höchster Tageswert)', ev:n=>n>5.8?['highph']:[],
+      units:[{u:'pH',f:1,hint:'Auffällig ab 5,8'}]},
+    {id:'cab', label:'Kalzium im Blut (Serum)', ev:n=>n>2.6?['hcalciemia']:[],
+      units:[{u:'mmol/l',f:1,hint:'Erhöht über 2,6 (normal 2,2–2,6)'},{u:'mg/dl',f:MG.cab,hint:'Erhöht über ~10,4 (normal 8,8–10,4)'}]}
+  ],
+  caph_apatite:[
+    {id:'ca', label:'Kalzium im 24-Stunden-Urin', ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
+      units:[{u:'mmol/24h',f:1,hint:'Normal meist unter 5'},{u:'mg/24h',f:MG.ca,hint:'Normal meist unter ~200'}]},
+    {id:'ph', label:'Urin-pH (höchster Tageswert)', ev:n=>n>5.8?['highph']:[],
+      units:[{u:'pH',f:1,hint:'Auffällig ab 5,8'}]},
+    {id:'cab', label:'Kalzium im Blut (Serum)', ev:n=>n>2.6?['hcalciemia']:[],
+      units:[{u:'mmol/l',f:1,hint:'Erhöht über 2,6 (normal 2,2–2,6)'},{u:'mg/dl',f:MG.cab,hint:'Erhöht über ~10,4 (normal 8,8–10,4)'}]}
+  ],
+  caph_brushite:[
+    {id:'ca', label:'Kalzium im 24-Stunden-Urin', ev:n=>n>8?['hcalc2']:[],
+      units:[{u:'mmol/24h',f:1,hint:'Auffällig ab 8'},{u:'mg/24h',f:MG.ca,hint:'Auffällig ab ~320'}]}
+  ],
+  uric:[
+    {id:'ph', label:'Urin-pH (niedrigster Tageswert)', ev:n=>n<5.8?['acid']:[],
+      units:[{u:'pH',f:1,hint:'Zu sauer unter 5,8'}]},
+    {id:'hs', label:'Harnsäure im 24-Stunden-Urin', ev:n=>n>4?['hyperur']:[],
+      units:[{u:'mmol/24h',f:1,hint:'Zu viel ab 4'},{u:'mg/24h',f:MG.hs,hint:'Zu viel ab ~670'}]}
+  ],
+  amur:[
+    {id:'ph', label:'Urin-pH', ev:n=>n>6.5?['noinfect']:[],
+      units:[{u:'pH',f:1,hint:'Hoch ab 6,5'}]},
+    {id:'hs', label:'Harnsäure im 24-Stunden-Urin', ev:n=>n>4?['hyperur']:[],
+      units:[{u:'mmol/24h',f:1,hint:'Zu viel ab 4'},{u:'mg/24h',f:MG.hs,hint:'Zu viel ab ~670'}]}
+  ],
+  cyst:[
+    {id:'zy', label:'Zystin im 24-Stunden-Urin', ev:n=>n>3?['high']:['low'],
+      units:[{u:'mmol/24h',f:1,hint:'Grenze bei 3'},{u:'mg/24h',f:MG.cyst,hint:'Grenze bei ~720'}]}
+  ]
+};
+
+/* Hochrisiko-Kriterien (Patienten-Sprache, nach Tab. 21) */
+const RISK_CRITERIA = [
+  'Erste Steine schon in jungen Jahren (besonders im Kindes- oder Jugendalter)',
+  'Steinerkrankungen kommen in meiner Familie vor',
+  'Bei mir wurden Harnsäure- oder Infekt-Steine festgestellt',
+  'Bei mir wurden brushithaltige Kalziumphosphat-Steine festgestellt',
+  'Ich habe nur eine funktionierende Niere',
+  'Überfunktion der Nebenschilddrüse (Hyperparathyreoidismus)',
+  'Metabolisches Syndrom (z. B. Übergewicht, Bluthochdruck, Zucker- und Fettstoffwechselstörung zusammen)',
+  'Kalkablagerungen im Nierengewebe (Nephrokalzinose)',
+  'Zystennieren (polyzystische Nierenerkrankung)',
+  'Chronische Magen-Darm-Erkrankung (z. B. Morbus Crohn) oder Darm-Operation / Magenverkleinerung',
+  'Sarkoidose',
+  'Querschnittlähmung oder neurogene Blasenstörung',
+  'Bekannte erbliche Stoffwechselstörung (z. B. Zystinurie, primäre Hyperoxalurie, renal-tubuläre Azidose Typ I)',
+  'Angeborene Besonderheit der Harnwege (z. B. Hufeisenniere, Markschwammniere, Engstellen oder Reflux)',
+  'Längere Belastung mit Schwermetallen (z. B. Blei, Cadmium)'
+];
+
+/* ============================================================
+   BILDSCHIRME (Entscheidungsbaum)
+   ============================================================ */
+const SCREENS = {};
+
+/* ---------- 0. Start / Einverständnis ---------- */
+SCREENS.intro = {
+  crumb:null,
+  view(){
+    const c=card();
+    const hero=el('div','hero-center');
+    const em=el('img','emblem-img'); em.src=LOGO_ICON; em.alt='';
+    hero.appendChild(em);
+    hero.appendChild(el('h2','q','Willkommen beim Wuppertaler Steinkompass'));
+    hero.appendChild(el('p','lead','Schön, dass Sie etwas für die Vorbeugung tun. In wenigen Schritten zeigen wir Ihnen, was bei Ihrer Steinart hilft – verständlich erklärt.'));
+    c.appendChild(hero);
+
+    const why=el('div','note ok');
+    why.innerHTML = `
+      <h4>💪 Warum sich Vorbeugung lohnt</h4>
+      <p style="margin:0 0 6px">Nierensteine kommen häufig wieder: Ohne Vorbeugung erleidet <strong>bis zu jede zweite Person</strong> innerhalb einiger Jahre erneut einen Stein.</p>
+      <p style="margin:0">Die gute Nachricht: <strong>Das haben Sie zu einem großen Teil selbst in der Hand.</strong> Mit ein paar Gewohnheiten – allen voran genug trinken – lässt sich das Risiko deutlich senken. Dieser Leitfaden zeigt Ihnen, welche Schritte bei Ihnen am meisten bringen.</p>`;
+    c.appendChild(why);
+
+    const note=el('div','note water');
+    note.innerHTML = `
+      <h4>Kurz vorab – bitte einmal lesen</h4>
+      <ul>
+        <li>Dieser Leitfaden <strong>ersetzt kein Arztgespräch</strong>. Er gibt Ihnen eine Orientierung und erklärt Empfehlungen in einfacher Sprache.</li>
+        <li>Alle Vorschläge sind <strong>allgemeine Informationen</strong> – Ihre persönliche Situation kann anders sein.</li>
+        <li><strong>Medikamente nur nach Rücksprache</strong> mit Ihrer Ärztin oder Ihrem Arzt einnehmen. Das gilt auch für frei verkäufliche Mittel (z. B. Magnesium).</li>
+        <li>Bei Beschwerden, Fieber oder Schmerzen wenden Sie sich bitte direkt an ärztliche Hilfe.</li>
+      </ul>`;
+    c.appendChild(note);
+
+    const src=el('div','note');
+    src.style.background='var(--sky)';
+    src.style.borderColor='var(--line)';
+    src.style.color='var(--ink-soft)';
+    src.innerHTML = `
+      <h4 style="color:var(--ink)">📚 Auf welchen Quellen beruht dieser Leitfaden?</h4>
+      <p style="margin:0 0 8px">Die Empfehlungen stützen sich auf die offiziellen Leitlinien der Fachgesellschaften:</p>
+      <ul style="margin:0">
+        <li>Leitlinie der Europäischen Gesellschaft für Urologie (EAU): <em>Guidelines on Urolithiasis</em>, Aktualisierung März 2026.</li>
+        <li>S2k-Leitlinie der Deutschen Gesellschaft für Urologie e. V. und des Arbeitskreises Harnsteine: <em>Diagnostik, Therapie und Metaphylaxe der Urolithiasis</em> (AWMF-Registernummer 043-025), Stand 2019.</li>
+      </ul>`;
+    c.appendChild(src);
+
+    const lbl=el('label','accept');
+    const cb=el('input'); cb.type='checkbox';
+    lbl.appendChild(cb);
+    lbl.appendChild(el('span',null,'Ich habe verstanden, dass dieser Leitfaden eine ärztliche Beratung nicht ersetzt, sondern mir nur zur Orientierung dient, und dass ich Medikamente nur nach ärztlicher Absprache einnehme.'));
+    c.appendChild(lbl);
+
+    const start=primaryRow(c,'Los geht’s →',()=>go('hub'),false);
+    cb.onchange=()=>{ start.disabled=!cb.checked; };
+
+  }
+};
+
+/* ---------- Einstieg / Hub ---------- */
+SCREENS.hub = {
+  crumb:null,
+  view(){
+    const c=card();
+    c.appendChild(el('p','eyebrow','🧭 Einstieg'));
+    c.appendChild(el('h2','q','Was möchten Sie tun?'));
+    c.appendChild(el('p','lead','Sie können Schritt für Schritt durchgehen oder direkt zu dem springen, was Sie gerade brauchen.'));
+
+    const opts=el('div','opts'); opts.style.display='grid'; opts.style.gap='10px';
+    const mk=(ic,title,sub,fn)=>{
+      const o=el('button','opt');
+      o.innerHTML=`<span class="hub-ic" aria-hidden="true">${ic}</span>`+
+        `<span class="label">${title}<span class="sub">${sub}</span></span>`+
+        `<span class="hub-arrow" aria-hidden="true">→</span>`;
+      o.onclick=fn;
+      opts.appendChild(o);
+    };
+    mk('🧭','Schritt für Schritt durchgehen','Vom Risiko über die Steinart bis zur Nachsorge – empfohlen',()=>go('risk'));
+    mk('🔬','Ich kenne meine Steinart','Direkt zur passenden Vorbeugung',()=>go('stoneKnown'));
+    mk('💧','Allgemeine Tipps','Maßnahmen, die bei allen Steinarten helfen',()=>go('plan',{}));
+    mk('🧐','Mythen-Check: Stimmt das?','Häufige Irrtümer, kurz richtiggestellt',()=>go('myths'));
+    c.appendChild(opts);
+  }
+};
+
+/* ---------- 1. Hochrisikogruppe ---------- */
+SCREENS.risk = {
+  crumb:'Risiko',
+  view(){
+    const c=card();
+    c.appendChild(el('p','eyebrow','🩺 Risiko einschätzen'));
+    c.appendChild(el('h2','q','Trifft einer oder mehrere der folgenden Punkte auf Sie zu?'));
+    c.appendChild(el('p','lead','Mehrfachnennungen sind möglich. Diese Punkte helfen einzuschätzen, ob Sie zur Gruppe der Hochrisiko-Steinpatienten gehören. Wenn Sie unsicher sind, ist das in Ordnung – Sie können trotzdem weitermachen.'));
+
+    const opts=el('div','opts');
+    const chosen=new Set();
+    RISK_CRITERIA.forEach((txt,i)=>{
+      const o=el('button','opt');
+      o.innerHTML=`<span class="tick"></span><span class="label">${txt}</span>`;
+      o.onclick=()=>{
+        if(chosen.has(i)){chosen.delete(i);o.classList.remove('sel');}
+        else{chosen.add(i);o.classList.add('sel');}
+        updateBtns();
+      };
+      opts.appendChild(o);
+    });
+    c.appendChild(opts);
+
+    const row=el('div','row');
+    const yes=el('button','btn btn-primary','Weiter');
+    const none=el('button','btn btn-ghost','Keines trifft zu');
+    const unsure=el('button','btn btn-ghost','Ich bin unsicher');
+    none.onclick=()=>{ state.highRisk='nein'; go('stoneKnown'); };
+    unsure.onclick=()=>{ state.highRisk='unklar'; go('stoneKnown'); };
+    yes.onclick=()=>{ state.highRisk='ja'; go('riskResult'); };
+    function updateBtns(){
+      const has=chosen.size>0;
+      yes.textContent = has ? `Weiter (${chosen.size} ausgewählt) →` : 'Weiter';
+      none.style.display = has ? 'none':'';
+      unsure.style.display = has ? 'none':'';
+      yes.style.display = has ? '':'none';
+    }
+    row.appendChild(none); row.appendChild(unsure);
+    row.appendChild(el('div','spacer')); row.appendChild(yes);
+    c.appendChild(row);
+    updateBtns();
+  }
+};
+
+/* ---------- 1b. Ergebnis Hochrisiko ---------- */
+SCREENS.riskResult = {
+  crumb:'Erhöhtes Risiko',
+  view(){
+    const c=card();
+    c.appendChild(el('p','eyebrow','🩺 Ihr Ergebnis'));
+    c.appendChild(el('h2','q','Bei Ihnen besteht möglicherweise ein erhöhtes Risiko'));
+
+    const note=el('div','note amber');
+    note.innerHTML=`
+      <h4>Empfehlung: ärztliche Vorstellung &amp; erweiterte Untersuchung</h4>
+      <p>Weil mindestens ein Risikomerkmal auf Sie zutrifft, sind eine <strong>ärztliche Vorstellung</strong> und eine sogenannte <strong>erweiterte Stoffwechsel-Untersuchung</strong> sinnvoll.</p>`;
+    c.appendChild(note);
+
+    const info=el('div','note water');
+    info.innerHTML=`
+      <h4>Was ist die erweiterte Stoffwechsel-Untersuchung?</h4>
+      <p>Damit findet man heraus, <em>warum</em> Ihre Steine entstehen – und kann die Vorbeugung gezielt darauf abstimmen. Sie umfasst in der Regel:</p>
+      <ul>
+        <li>eine <strong>Blutuntersuchung</strong> (z. B. Kalzium, Harnsäure, Nierenwerte)</li>
+        <li>das Sammeln des Urins über <strong>volle 24 Stunden – an zwei Tagen</strong>, um Mengen von Kalzium, Oxalat, Harnsäure, Zitrat und Magnesium zu messen</li>
+        <li>ein <strong>Urin-pH-Tagesprofil</strong> (mehrere Messungen über den Tag)</li>
+        <li>die <strong>Analyse eines Steins</strong>, falls vorhanden</li>
+      </ul>
+      <p style="margin-top:8px">Wichtig: möglichst steinfrei sein und mind. 3 Wochen Abstand zur letzten Behandlung. Die Sammlung erfolgt zu Hause bei ganz normaler Ernährung.</p>`;
+    c.appendChild(info);
+
+    c.appendChild(el('p',null,'Sie können den Leitfaden trotzdem fortsetzen, um sich über Ihre Steinart und passende Empfehlungen zu informieren.'));
+    primaryRow(c,'Weiter zum nächsten Schritt →',()=>go('stoneKnown'));
+  }
+};
+
+/* ---------- 2. Steinart bekannt? – direkte Auswahl ---------- */
+SCREENS.stoneKnown = {
+  crumb:'Steinart',
+  view(){
+    const c=card();
+    c.appendChild(el('p','eyebrow','🔬 Ihre Steinart'));
+    c.appendChild(el('h2','q','Ist bekannt, um welche Steinart es sich bei Ihnen handelt?'));
+    c.appendChild(el('p','lead','Die Steinart wird durch eine Steinanalyse im Labor bestimmt – sie steht oft in Ihrem Arztbrief oder Befund. Wählen Sie Ihre Steinart aus. Die Prozentangabe zeigt, wie häufig die jeweilige Art vorkommt.'));
+
+    const opts=el('div','opts');
+    STONES.forEach(s=>{
+      const o=el('button','opt radio');
+      o.innerHTML=`<span class="tick"></span><span class="label">${s.name}<span class="sub">${s.freq} · ${s.freqNum}</span></span>`;
+      o.onclick=()=>{
+        state.stone=s.key;
+        if(s.key==='rare'){ go('plan',{stone:'rare'}); }      // keine Befunde auswählbar
+        else if(s.key==='stru'){ go('plan',{stone:'stru'}); }  // feste Empfehlungen, nichts auszuwählen
+        else if(s.key==='caph'){ go('caphType'); }               // Unterart-Abfrage
+        else { go('diag',{stone:s.key}); }
+      };
+      opts.appendChild(o);
+    });
+    c.appendChild(opts);
+
+    c.appendChild(el('hr','soft'));
+    const row=el('div','row');
+    const no=el('button','btn btn-ghost','Meine Steinart ist nicht bekannt');
+    no.onclick=()=>{ state.stone='rare'; go('plan',{stone:'rare',unknown:true}); };
+    row.appendChild(no); row.appendChild(el('div','spacer'));
+    c.appendChild(row);
+  }
+};
+
+/* ---------- 2b. Kalziumphosphat: Unterart ---------- */
+SCREENS.caphType = {
+  crumb:'Unterart',
+  view(){
+    const c=card();
+    c.appendChild(el('p','eyebrow','🔬 Kalziumphosphat-Stein'));
+    c.appendChild(el('h2','q','Welche Unterart wurde bei Ihnen festgestellt?'));
+    c.appendChild(el('p','lead','Kalziumphosphat-Steine gibt es in zwei Hauptformen. Welche bei Ihnen vorliegt, steht in der Regel in Ihrer Steinanalyse. Die Vorbeugung unterscheidet sich je nach Form.'));
+
+    const opts=el('div','opts');
+    const mk=(label,sub,target)=>{
+      const o=el('button','opt radio');
+      o.innerHTML=`<span class="tick"></span><span class="label">${label}<span class="sub">${sub}</span></span>`;
+      o.onclick=()=>{ state.stone=target; go('diag',{stone:target}); };
+      opts.appendChild(o);
+    };
+    mk('Karbonatapatit (auch „Dahllit")','Die häufigere Form','caph_apatite');
+    mk('Brushit (Kalziumhydrogenphosphat-Dihydrat)','Eine Hochrisiko-Form – braucht besonders konsequente Vorbeugung','caph_brushite');
+    c.appendChild(opts);
+
+    c.appendChild(el('hr','soft'));
+    const row=el('div','row');
+    const no=el('button','btn btn-ghost','Unterart ist nicht bekannt');
+    no.onclick=()=>{ state.stone='caph'; go('diag',{stone:'caph'}); };
+    row.appendChild(no); row.appendChild(el('div','spacer'));
+    c.appendChild(row);
+  }
+};
+
+/* ---------- 3. Erweiterte Diagnostik erfolgt? ---------- */
+SCREENS.diag = {
+  crumb:'Untersuchung',
+  view(ctx){
+    const stone=ctx.stone;
+    const t=THERAPY[stone];
+    const c=card();
+    c.appendChild(el('p','eyebrow','🔬 Untersuchung · '+t.title));
+    c.appendChild(el('h2','q','Wurde bei Ihnen bereits eine erweiterte Stoffwechsel-Untersuchung gemacht?'));
+    c.appendChild(el('p','lead','Damit sind die Blut- und 24-Stunden-Urin-Untersuchungen gemeint, die zeigen, warum Ihre Steine entstehen.'));
+
+    const opts=el('div','opts');
+    const oy=el('button','opt radio');
+    const yesSub = (scannerAvailable() && stone!=='rare')
+      ? 'Sie können die Werte eintragen, auswählen oder Ihre Befunde fotografieren'
+      : 'Sie können die Werte eintragen oder die Auffälligkeiten auswählen';
+    oy.innerHTML='<span class="tick"></span><span class="label">Ja – ich habe Befunde<span class="sub">'+yesSub+'</span></span>';
+    oy.onclick=()=>go('findings',{stone});
+    const on=el('button','opt radio');
+    on.innerHTML='<span class="tick"></span><span class="label">Nein, noch nicht<span class="sub">Sie erhalten die allgemeinen Empfehlungen für Ihre Steinart</span></span>';
+    on.onclick=()=>go('plan',{stone, noDiag:true});
+    opts.appendChild(oy); opts.appendChild(on);
+    c.appendChild(opts);
+  }
+};
+
+/* ---------- 3b. Auffälligkeiten wählen + KI-Scanner ---------- */
+SCREENS.findings = {
+  crumb:'Befunde',
+  view(ctx){
+    const stone=ctx.stone;
+    const t=THERAPY[stone];
+    const c=card();
+    const showScanner = scannerAvailable() && stone!=='rare';
+    c.appendChild(el('p','eyebrow','📋 '+t.title));
+    c.appendChild(el('h2','q','Was war bei Ihnen auffällig?'));
+    c.appendChild(el('p','lead', showScanner
+      ? 'Es gibt drei Wege – nutzen Sie den, der für Sie am einfachsten ist: Befunde <strong>fotografieren</strong>, Werte <strong>selbst eintippen</strong> oder Auffälligkeiten <strong>von Hand auswählen</strong>. Mehrfachauswahl möglich.'
+      : 'Tragen Sie Ihre Werte <strong>selbst ein</strong> oder wählen Sie die Auffälligkeiten <strong>von Hand aus</strong>. Mehrfachauswahl möglich.'));
+
+    const chosen=new Set();
+
+    // Auswahl-Markierung (von Scanner UND Werteingabe genutzt)
+    window.__markFinding=(key)=>{
+      const o=c.querySelector(`.opt[data-key="${key}"]`);
+      if(o && !chosen.has(key)){chosen.add(key);o.classList.add('sel');update();}
+      return !!o;
+    };
+
+    if(stone!=='rare'){
+      if(showScanner){
+        buildScanner(c, stone, chosen);
+        c.appendChild(el('hr','soft'));
+      }
+      buildManualEntry(c, stone);
+      c.appendChild(el('hr','soft'));
+    }
+
+    if(t.findings){
+      c.appendChild(el('p',null,'<strong class="key">Auffälligkeiten von Hand auswählen:</strong>'));
+      const opts=el('div','opts');
+      t.findings.forEach(f=>{
+        const o=el('button','opt');
+        o.dataset.key=f.key;
+        o.innerHTML=`<span class="tick"></span><span class="label">${f.label}</span>`;
+        o.onclick=()=>{
+          if(chosen.has(f.key)){chosen.delete(f.key);o.classList.remove('sel');}
+          else{chosen.add(f.key);o.classList.add('sel');}
+          update();
+        };
+        opts.appendChild(o);
+      });
+      c.appendChild(opts);
+    }
+
+    const row=el('div','row');
+    const next=el('button','btn btn-primary','Empfehlungen anzeigen →');
+    const skip=el('button','btn btn-ghost','Keine Auffälligkeiten / überspringen');
+    next.onclick=()=>go('plan',{stone, findings:[...chosen]});
+    skip.onclick=()=>go('plan',{stone, findings:[]});
+    function update(){
+      next.style.display = chosen.size? '':'none';
+      skip.style.display = chosen.size? 'none':'';
+    }
+    row.appendChild(skip); row.appendChild(el('div','spacer')); row.appendChild(next);
+    c.appendChild(row);
+    update();
+  }
+};
+
+/* ---------- 4. Ergebnis: steinspezifische Empfehlungen ---------- */
+/* ---------- 4. Ihr Plan: Steinart + Allgemein + Nachsorge (eine Seite) ---------- */
+function planStoneContent(c, ctx, t){
+  c.appendChild(el('p','plan-stone','Ihre Steinart: '+gloss(t.title)));
+  if(t.intro) c.appendChild(el('p','lead',gloss(t.intro)));
+  if(t.preNote){
+    const pn=el('div','note water');
+    pn.innerHTML=`<h4>🔬 ${gloss(t.preNote.title)}</h4><p>${gloss(t.preNote.body)}</p>`;
+    c.appendChild(pn);
+  }
+  if(ctx.unknown){
+    const n=el('div','note water');
+    n.innerHTML='<h4>Steinart noch nicht bekannt</h4><p>Ohne Steinanalyse lassen sich keine gezielten Empfehlungen geben. Lassen Sie – wenn möglich – einen Stein analysieren. In der Zwischenzeit gelten für Sie die <strong>allgemeinen Maßnahmen</strong> im nächsten Abschnitt.</p>';
+    c.appendChild(n);
+  }
+  if(t.fixed){
+    t.fixed.steps.forEach(s=>{
+      const r=el('div','rec');
+      r.innerHTML=`<h4>${gloss(s.h)}</h4><p>${gloss(s.t)}</p>`;
+      if(s.med) r.appendChild(medFlag());
+      c.appendChild(r);
+    });
+  }
+  if(t.rareNote){
+    const n=el('div','note amber');
+    n.innerHTML='<h4>Bitte ärztlich abklären</h4><p>Seltene Steinarten brauchen eine individuelle Abklärung und Behandlung. Bitte besprechen Sie das Vorgehen persönlich mit Ihrer Urologin oder Ihrem Urologen. Die <strong>allgemeinen Maßnahmen</strong> im nächsten Abschnitt gelten aber auch für Sie.</p>';
+    c.appendChild(n);
+  }
+  const chosen = ctx.findings||[];
+  if(t.findings){
+    if(chosen.length){
+      chosen.forEach(k=>{
+        const f=t.findings.find(x=>x.key===k);
+        if(!f) return;
+        const r=el('div','rec');
+        let html=`<span class="finding">Auffälligkeit</span><h4>${gloss(f.label)}</h4>`;
+        if(f.explain) html+=`<p>${gloss(f.explain)}</p>`;
+        r.innerHTML=html;
+        if(f.diet && f.diet.length){
+          const d=el('div'); d.innerHTML=f.diet.map(x=>`<span class="pill diet">${gloss(x)}</span>`).join('');
+          r.appendChild(d);
+        }
+        if(f.meds && f.meds.length){
+          const m=el('div'); m.style.marginTop='4px';
+          m.innerHTML=f.meds.map(x=>`<span class="pill">${gloss(x)}</span>`).join('');
+          r.appendChild(m);
+          r.appendChild(medFlag());
+        }
+        if(f.lab){
+          const note=el('p',null,'<strong>'+gloss(f.lab)+'</strong>'); note.style.fontSize='.9rem';
+          note.style.color='var(--water-deep)';
+          r.appendChild(note);
+        }
+        c.appendChild(r);
+      });
+    } else if(ctx.noDiag){
+      const n=el('div','note water');
+      n.innerHTML='<h4>Noch keine erweiterte Untersuchung</h4><p>Solange nicht bekannt ist, welche Stoffwechsel-Auffälligkeit bei Ihnen vorliegt, sind die <strong>allgemeinen Maßnahmen</strong> die wichtigste Grundlage. Eine erweiterte Untersuchung kann helfen, gezielter vorzubeugen.</p>';
+      c.appendChild(n);
+    } else if(!ctx.unknown){
+      const n=el('div','note ok');
+      n.innerHTML='<h4>Keine besondere Auffälligkeit ausgewählt</h4><p>Für Sie stehen die <strong>allgemeinen Maßnahmen</strong> im Vordergrund.</p>';
+      c.appendChild(n);
+    }
+  }
+}
+function planGeneralContent(c){
+  c.appendChild(el('p','lead','Diese Empfehlungen sind die wichtigste Grundlage – ganz gleich, welche Steinart Sie haben. Das Wichtigste ist, viel zu trinken.'));
+  GENERAL_MEASURES.forEach(b=>{
+    const r=el('div','rec');
+    r.innerHTML=`<h4>${b.h}</h4><ul style="margin:6px 0 0;padding-left:20px">${b.items.map(i=>`<li style="margin:4px 0">${gloss(i)}</li>`).join('')}</ul>`;
+    c.appendChild(r);
+  });
+}
+function planFollowupContent(c){
+  c.appendChild(el('p','lead','Auch nach einer Behandlung sind regelmäßige Kontrollen wichtig, um neue oder zurückgebliebene Steine früh zu erkennen. Wie engmaschig, hängt von Ihrer Situation ab.'));
+  FOLLOWUP_RECS.forEach(r=>{
+    const e=el('div','rec'); e.innerHTML=`<h4>${r.h}</h4><p>${gloss(r.t)}</p>`; c.appendChild(e);
+  });
+  const tip=el('div','note water');
+  tip.innerHTML='<h4>Gut zu wissen</h4><p>'+gloss(FOLLOWUP_TIP)+'</p>';
+  c.appendChild(tip);
+}
+SCREENS.plan = {
+  crumb:'Ihr Plan',
+  view(ctx){
+    glossReset();
+    const stone=ctx.stone; const t=stone?THERAPY[stone]:null;
+    // Auswahl für die PDF-Zusammenfassung merken
+    state.stone=stone||null; state.findings=ctx.findings||[]; state.unknown=!!ctx.unknown; state.noDiag=!!ctx.noDiag;
+    const c=card();
+    c.appendChild(el('p','eyebrow','✅ Ihr Plan'));
+    c.appendChild(el('h2','q','Ihr persönlicher Plan zur Vorbeugung'));
+    c.appendChild(el('p','lead','Alles auf einen Blick: gezielt für Ihre Steinart, allgemeine Maßnahmen für alle und die Nachsorge.'));
+
+    const sections=[];
+    if(t) sections.push({key:'stein',label:'Gezielt für Ihre Steinart',build:(sec)=>planStoneContent(sec,ctx,t)});
+    sections.push({key:'allg',label:'Gilt für alle Steinarten',build:planGeneralContent});
+    sections.push({key:'nach',label:'Nachsorge &amp; Kontrollen',build:planFollowupContent});
+
+    const nav=el('div','plan-nav');
+    sections.forEach((s,i)=>{
+      const chip=el('button','plan-chip',(i+1)+' · '+s.label);
+      chip.onclick=()=>{ const target=document.getElementById('plansec-'+s.key); if(target) target.scrollIntoView({behavior:'smooth',block:'start'}); };
+      nav.appendChild(chip);
+    });
+    c.appendChild(nav);
+
+    sections.forEach((s,i)=>{
+      const sec=el('div','plan-sec'); sec.id='plansec-'+s.key;
+      sec.innerHTML=`<div class="plan-sec-h"><span class="plan-sec-n">${i+1}</span>${s.label}</div>`;
+      c.appendChild(sec);
+      s.build(sec);
+    });
+
+    primaryRow(c,'Zum Abschluss →',()=>go('finish'));
+  }
+};
+
+/* ---------- 5. Allgemeine Metaphylaxe (für alle) ---------- */
+/* Gemeinsame Inhalte (für Bildschirm UND PDF-Zusammenfassung) */
+const GENERAL_MEASURES=[
+  {h:'💧 Trinken',items:[
+    '<strong>2,5–3 Liter pro Tag</strong> trinken (Ziel: 2–2,5 Liter Urin täglich)',
+    'gleichmäßig über den Tag und auch abends verteilen',
+    'am besten harnneutrale Getränke (z. B. Wasser, Kräutertee)',
+    'gezuckerte Softdrinks meiden – sie erhöhen das Steinrisiko',
+    'bei Herz- oder Nierenerkrankung: Trinkmenge ärztlich abstimmen']},
+  {h:'🥗 Ernährung',items:[
+    'ausgewogen und ballaststoffreich essen (viel Obst, Gemüse, Vollkorn)',
+    'Oxalatreiche Lebensmittel eher reduzieren (z. B. Spinat, Rhabarber, Rote Bete oder Nüsse)',
+    'normale Kalziumzufuhr (1–1,2 g/Tag) – Kalzium <em>nicht</em> stark einschränken',
+    'wenig Kochsalz (unter 6 g/Tag)',
+    'Eiweiß in Maßen (ca. 0,8–1,0 g pro kg Körpergewicht/Tag)']},
+  {h:'🏃 Lebensstil',items:[
+    'regelmäßig körperlich aktiv sein',
+    'auf ein gesundes Körpergewicht achten',
+    'Stress begrenzen']}
+];
+const FOLLOWUP_RECS=[
+  {h:'Wenn Sie steinfrei sind',t:'Eine bildgebende Kontrolle (Röntgen und/oder Ultraschall) – meist über etwa <strong>2–5 Jahre</strong>. Bei röntgendurchlässigen Steinen wird häufiger Ultraschall genutzt.'},
+  {h:'Wenn kleine Reste (≤ 4 mm) zurückgeblieben sind',t:'Kontrolle über etwa <strong>4 Jahre</strong>, um zu sehen, ob die Reste wachsen oder abgehen.'},
+  {h:'Wenn größere Reste (> 4 mm) zurückgeblieben sind',t:'Hier wird meist eine <strong>erneute Behandlung</strong> geplant, da größere Reste selten von allein abgehen.'},
+  {h:'Für Hochrisiko-Steinpatienten',t:'Engere Begleitung. Mit konsequenter, gezielter Vorbeugung können Sie oft nach etwa <strong>3–4 Jahren ohne Fortschreiten</strong> aus der engmaschigen Kontrolle entlassen werden; ohne medikamentöse Vorbeugung wird länger (teils bis zu 10 Jahre) kontrolliert.'}
+];
+const FOLLOWUP_TIP='Wenn Sie regelmäßig Medikamente zur Vorbeugung einnehmen, gehört zur Nachsorge auch eine Kontrolle des 24-Stunden-Sammelurins – meist nach <strong>3–6 Monaten</strong>, danach etwa <strong>jährlich</strong>. So lässt sich prüfen, ob die Behandlung wirkt.';
+
+/* ---------- Mythen-Check ("Stimmt das?") ---------- */
+SCREENS.myths = {
+  crumb:'Stimmt das?',
+  view(){
+    glossReset();
+    const c=card();
+    c.appendChild(el('p','eyebrow','🧐 Stimmt das?'));
+    c.appendChild(el('h2','q','Mythen rund um Nierensteine'));
+    c.appendChild(el('p','lead','Rund um Steine kursieren viele Halbwahrheiten. Hier die häufigsten – kurz richtiggestellt.'));
+    MYTHS.forEach(m=>{
+      const r=el('div','rec');
+      r.innerHTML=`<span class="finding">Mythos</span><h4>${m.q}</h4><p>${gloss(m.a)}</p>`;
+      c.appendChild(r);
+    });
+    const row=el('div','row');
+    const ok=el('button','btn btn-primary','Verstanden →'); ok.onclick=()=>back();
+    row.appendChild(el('div','spacer')); row.appendChild(ok);
+    c.appendChild(row);
+  }
+};
+
+/* ---------- Über diese App / Impressum ---------- */
+SCREENS.about = {
+  crumb:null,
+  view(){
+    const c=card();
+    c.appendChild(el('p','eyebrow','ℹ️ Informationen'));
+    c.appendChild(el('h2','q','Informationen'));
+    c.appendChild(el('p','lead','Der Wuppertaler Steinkompass ist eine kostenlose Informations-Anwendung zur Rezidivprophylaxe und Metaphylaxe von Harnsteinen – also zur Vorbeugung erneuter Steine. Die Empfehlungen orientieren sich an der S2k-Leitlinie der DGU und der EAU-Leitlinie 2026.'));
+
+    const hint=el('div','rec');
+    hint.innerHTML='<h4>Wichtiger Hinweis</h4><p>Diese App ersetzt kein ärztliches Gespräch. Sie speichert keine Daten und funktioniert vollständig offline. Medikamente bitte nur nach ärztlicher Absprache einnehmen.</p>';
+    c.appendChild(hint);
+
+    const imp=el('div','note water');
+    imp.innerHTML='<h4>Konzept &amp; Entwicklung</h4>'+
+      '<p style="margin:0;line-height:1.65">'+
+      '<strong>Dr. med. Maximilian Dürbeck</strong><br>'+
+      'Fellow of the European Board of Urology (FEBU)<br>'+
+      'Klinik für Urologie und Kinderurologie<br>'+
+      'Helios Universitätsklinikum Wuppertal<br>'+
+      'Heusnerstraße 40, 42283 Barmen'+
+      '</p>';
+    c.appendChild(imp);
+
+    c.appendChild(el('p','fine','© 2026 · Version 1.0'));
+
+    const row=el('div','row');
+    const ok=el('button','btn btn-primary','Zurück'); ok.onclick=()=>back();
+    row.appendChild(el('div','spacer')); row.appendChild(ok);
+    c.appendChild(row);
+  }
+};
+
+/* ---------- 7. Abschluss / Schluss-Disclaimer ---------- */
+SCREENS.finish = {
+  crumb:'Abschluss',
+  view(){
+    const c=card();
+    c.appendChild(el('p','eyebrow','🎉 Zum Schluss'));
+    c.appendChild(el('h2','q','Das Wichtigste in Kürze'));
+
+    const n=el('div','note amber');
+    n.innerHTML=`
+      <h4>Bitte denken Sie daran</h4>
+      <ul>
+        <li>Alle hier gezeigten Punkte sind <strong>Vorschläge zur Orientierung</strong> – keine persönliche ärztliche Empfehlung.</li>
+        <li>Bitte stellen Sie sich trotz dieser Hinweise <strong>ärztlich vor</strong> und besprechen Sie Ihre Situation.</li>
+        <li><strong>Medikamente nehmen Sie nur nach ärztlicher Absprache</strong> ein – das gilt auch für frei verkäufliche Präparate.</li>
+      </ul>`;
+    c.appendChild(n);
+
+    const ok=el('div','note ok');
+    ok.innerHTML='<h4>Sie haben es geschafft 👍</h4><p>Mit den richtigen Gewohnheiten – allen voran viel Trinken – lässt sich das Risiko für neue Steine spürbar senken. Bleiben Sie dran.</p>';
+    c.appendChild(ok);
+
+    /* Persönlicher Plan zur Steinvorbeugung (optional ausfüllbar, nur für den Ausdruck) */
+    const plan=el('div','note water');
+    plan.innerHTML='<h4>📄 Ihr persönlicher Plan zur Steinvorbeugung</h4>'+
+      '<p style="margin:0 0 10px;font-size:.92rem">Sie können Ihren Plan als PDF speichern oder ausdrucken und zum nächsten Arztbesuch mitnehmen. Name und Datum sind freiwillig und werden <strong>nicht gespeichert</strong> – sie erscheinen nur auf dem Ausdruck.</p>';
+    const f1=el('div','field');
+    const l1=el('label'); l1.textContent='Name (freiwillig)'; f1.appendChild(l1);
+    const i1=el('input'); i1.type='text'; i1.id='planName'; i1.placeholder='z. B. Vorname Nachname'; i1.setAttribute('aria-label','Name (freiwillig)');
+    const w1=el('div','field-in'); w1.appendChild(i1); f1.appendChild(w1); plan.appendChild(f1);
+    const f2=el('div','field'); f2.style.marginTop='8px';
+    const l2=el('label'); l2.textContent='Datum'; f2.appendChild(l2);
+    const i2=el('input'); i2.type='text'; i2.id='planDate'; i2.setAttribute('aria-label','Datum');
+    i2.value=new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+    const w2=el('div','field-in'); w2.appendChild(i2); f2.appendChild(w2); plan.appendChild(f2);
+    c.appendChild(plan);
+
+    const row=el('div','row');
+    const again=el('button','btn btn-primary','Von vorn beginnen');
+    again.onclick=home;
+    const print=el('button','btn btn-ghost','📄 Plan zur Steinvorbeugung als PDF speichern / drucken');
+    print.onclick=()=>{ buildPrintSummary(); window.print(); };
+    row.appendChild(print); row.appendChild(el('div','spacer')); row.appendChild(again);
+    c.appendChild(row);
+
+    c.appendChild(el('p','fine','Wuppertaler Steinkompass · Allgemeine Patienteninformation zur Steinvorbeugung · Diese App speichert keine Daten und funktioniert ohne Internet. Hochgeladene Fotos werden nur zur Auswertung verwendet und nicht gespeichert.'));
+  }
+};
+
+/* ============================================================
+   PDF-/DRUCK-ZUSAMMENFASSUNG (gewählter Weg + Empfehlungen)
+   ============================================================ */
+function buildPrintSummary(){
+  const stone=state.stone;
+  const t=stone?THERAPY[stone]:null;
+  const esc=escapeHtml;
+  const d=new Date();
+  const heute=d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const nameEl=document.getElementById('planName');
+  const dateEl=document.getElementById('planDate');
+  const name=nameEl && nameEl.value.trim() ? nameEl.value.trim() : '';
+  const datum=dateEl && dateEl.value.trim() ? dateEl.value.trim() : heute;
+  let h='';
+
+  h+=`<h1>Mein persönlicher Plan zur Steinvorbeugung</h1>`;
+  h+=`<p class="ph-sub">Wuppertaler Steinkompass${name?' · '+esc(name):''} · ${esc(datum)}</p>`;
+  h+=`<div class="ph-note"><strong>Hinweis:</strong> Dieser Plan ist eine grobe Orientierung und ersetzt kein Arztgespräch. Medikamente bitte nur nach ärztlicher Absprache einnehmen.</div>`;
+
+  // Risiko
+  h+=`<h2>Risiko-Einschätzung</h2>`;
+  if(state.highRisk==='ja'){
+    h+=`<p>Mindestens ein Risikomerkmal trifft zu. Empfohlen: ärztliche Vorstellung und erweiterte Stoffwechsel-Untersuchung (Blutwerte, 24-Stunden-Sammelurin, Urin-pH-Profil, ggf. Steinanalyse).</p>`;
+  }else if(state.highRisk==='nein'){
+    h+=`<p>Nach den abgefragten Kriterien wurde kein erhöhtes Risiko angegeben.</p>`;
+  }else{
+    h+=`<p>Das Risiko wurde als unsicher/unklar angegeben.</p>`;
+  }
+
+  // Steinart
+  h+=`<h2>Steinart</h2>`;
+  h+=`<p>${t?esc(t.title):'Nicht angegeben'}</p>`;
+  if(state.unknown) h+=`<p>Die genaue Steinart war nicht bekannt. Eine Steinanalyse wird empfohlen.</p>`;
+
+  // Steinspezifische Empfehlungen
+  h+=`<h2>Empfehlungen zur Vorbeugung</h2>`;
+  if(t && t.preNote){
+    h+=`<div class="ph-block"><h3>${esc(t.preNote.title)}</h3><p>${stripTags(t.preNote.body)}</p></div>`;
+  }
+  if(t && t.fixed){
+    t.fixed.steps.forEach(s=>{
+      h+=`<div class="ph-block"><h3>${esc(s.h)}</h3><p>${stripTags(s.t)}</p>`;
+      if(s.med) h+=`<p class="ph-med">℞ Nur nach ärztlicher Absprache.</p>`;
+      h+=`</div>`;
+    });
+  }
+  const chosen=state.findings||[];
+  if(t && t.findings && chosen.length){
+    chosen.forEach(k=>{
+      const f=t.findings.find(x=>x.key===k); if(!f) return;
+      h+=`<div class="ph-block"><h3>${esc(f.label)}</h3>`;
+      if(f.explain) h+=`<p>${stripTags(f.explain)}</p>`;
+      if(f.diet && f.diet.length) h+=`<p>Ernährung/Lebensstil: ${f.diet.map(x=>'<span class="ph-tag">'+stripTags(x)+'</span>').join('')}</p>`;
+      if(f.meds && f.meds.length){
+        h+=`<p>Mögliche Medikamente: ${f.meds.map(x=>'<span class="ph-tag">'+stripTags(x)+'</span>').join('')}</p>`;
+        h+=`<p class="ph-med">℞ Nur nach ärztlicher Absprache.</p>`;
+      }
+      if(f.lab) h+=`<p>${stripTags(f.lab)}</p>`;
+      h+=`</div>`;
+    });
+  }else if(t && t.findings && !state.unknown){
+    h+=`<p>Es wurden keine besonderen Stoffwechsel-Auffälligkeiten ausgewählt. Im Vordergrund stehen die allgemeinen Maßnahmen.</p>`;
+  }
+  if(t && t.rareNote){
+    h+=`<p>Für seltene Steine ist eine individuelle ärztliche Abklärung nötig. Es gelten zusätzlich die allgemeinen Maßnahmen.</p>`;
+  }
+
+  // Allgemeine Maßnahmen
+  h+=`<h2>Allgemeine Maßnahmen (für alle Steinarten)</h2>`;
+  GENERAL_MEASURES.forEach(b=>{
+    h+=`<div class="ph-block"><h3>${esc(b.h)}</h3><ul>${b.items.map(i=>'<li>'+stripTags(i)+'</li>').join('')}</ul></div>`;
+  });
+
+  // Nachsorge
+  h+=`<h2>Nachsorge &amp; Kontrollen</h2>`;
+  FOLLOWUP_RECS.forEach(r=>{
+    h+=`<div class="ph-block"><h3>${esc(r.h)}</h3><p>${stripTags(r.t)}</p></div>`;
+  });
+  h+=`<p>${stripTags(FOLLOWUP_TIP)}</p>`;
+
+  // Platz für eigene Notizen / Fragen an die Ärztin / den Arzt
+  h+=`<h2>Notizen &amp; Fragen an die Ärztin / den Arzt</h2>`;
+  h+=`<div class="ph-lines">`+
+     Array.from({length:5}).map(()=>'<div class="ph-line"></div>').join('')+
+     `</div>`;
+
+  h+=`<p class="ph-foot">Wuppertaler Steinkompass · Version 1.0 · © 2026 · Allgemeine Patienteninformation zur Steinvorbeugung. Grundlage: EAU-Leitlinie Urolithiasis (2026) und S2k-Leitlinie der DGU (AWMF 043-025, 2019). Dieser Plan ersetzt keine ärztliche Beratung.</p>`;
+
+  document.getElementById('printArea').innerHTML=h;
+}
+/* HTML-Auszeichnungen (z. B. <strong>, <em>) für den Druck entfernen */
+function stripTags(s){ return String(s).replace(/<[^>]*>/g,''); }
+
+/* ============================================================
+   KI-DOKUMENTENSCANNER
+   ============================================================ */
+function medFlag(){
+  const e=el('div','med-flag');
+  e.textContent='Bitte nur nach ärztlicher Absprache einnehmen.';
+  return e;
+}
+
+/* ---------- Werte von Hand eintragen ---------- */
+function buildManualEntry(parent, stone){
+  const params = INPUTS[stone];
+  if(!params || !params.length) return;
+
+  const box=el('div','note water');
+  box.innerHTML='<h4>✏️ Werte selbst eintragen</h4>'+
+    '<p style="font-size:.9rem;margin:0">Tragen Sie hier die Werte aus Ihrem Befund ein – nur die, die Sie kennen. Leere Felder werden übersprungen. (Komma oder Punkt sind beide möglich.)</p>';
+  parent.appendChild(box);
+
+  const wrap=el('div','fields');
+  const fields={};
+  params.forEach(p=>{
+    const f=el('div','field');
+    const lab=el('label');
+    lab.textContent=p.label+' ';
+    const hintSpan=el('span','hint'); hintSpan.textContent='· '+p.units[0].hint;
+    lab.appendChild(hintSpan);
+    const inWrap=el('div','field-in');
+    const inp=el('input');
+    inp.type='text'; inp.inputMode='decimal'; inp.placeholder='z. B. …';
+    inp.setAttribute('aria-label',p.label);
+    inWrap.appendChild(inp);
+    let sel=null;
+    if(p.units.length>1){
+      sel=el('select','unit-select');
+      p.units.forEach((u,i)=>{ const o=el('option'); o.value=String(i); o.textContent=u.u; sel.appendChild(o); });
+      sel.setAttribute('aria-label','Einheit für '+p.label);
+      sel.onchange=()=>{ hintSpan.textContent='· '+p.units[+sel.value].hint; };
+      inWrap.appendChild(sel);
+    }else{
+      inWrap.appendChild(el('span','unit',p.units[0].u));
+    }
+    f.appendChild(lab); f.appendChild(inWrap);
+    wrap.appendChild(f);
+    fields[p.id]={inp, unit:()=> p.units[sel?+sel.value:0]};
+  });
+  parent.appendChild(wrap);
+
+  const result=el('div','scan-result');
+  parent.appendChild(result);
+
+  const row=el('div','row'); row.style.marginTop='14px';
+  const btn=el('button','btn btn-ghost','Werte auswerten');
+  btn.onclick=()=>{
+    const matched=new Set();
+    const entered=[];
+    const warnings=[];
+    params.forEach(p=>{
+      const rec=fields[p.id]; const raw=(rec.inp.value||'').trim();
+      if(raw===''){ return; }
+      const u=rec.unit();
+      const n=num(raw);
+      if(n==null){ warnings.push(`„${raw}" bei „${p.label}" ist keine gültige Zahl.`); return; }
+      if(n<0){ warnings.push(`${p.label}: Bitte einen Wert ohne Minus eingeben.`); return; }
+      if(u.u==='pH'){
+        if(n<3 || n>9){ warnings.push(`${p.label}: „${raw}" – der Urin-pH liegt normalerweise zwischen etwa 4,5 und 8. Bitte prüfen (z. B. 5,8 statt 58).`); return; }
+      } else {
+        const canon=n*u.f;
+        const cap = p.id==='cab' ? 5 : 60;   // Serum-Kalzium mmol/l bzw. 24h-Werte mmol
+        if(canon>cap){ warnings.push(`${p.label}: „${raw} ${u.u}" wirkt ungewöhnlich hoch. Bitte Wert und Einheit prüfen (Komma statt Punkt? richtige Einheit gewählt?).`); return; }
+        if(n===0){ warnings.push(`${p.label}: Ein Wert von 0 wirkt unplausibel. Bitte prüfen.`); return; }
+      }
+      const canonical=n*u.f;
+      entered.push(`${p.label}: ${raw} ${u.u==='pH'?'':u.u}`.trim());
+      p.ev(canonical).forEach(k=>matched.add(k));
+    });
+
+    let warnHtml='';
+    if(warnings.length){
+      warnHtml='<div class="note amber" style="margin:0 0 10px"><h4>Bitte einmal prüfen</h4>'+
+        '<ul style="margin:6px 0 0;padding-left:18px;font-size:.9rem">'+
+        warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')+'</ul></div>';
+    }
+    if(entered.length===0){
+      result.innerHTML=warnHtml+'<div class="note amber" style="margin:0"><h4>Keine auswertbaren Werte</h4>'+
+        '<p style="margin:0;font-size:.9rem">Bitte tragen Sie mindestens einen gültigen Wert ein oder wählen Sie die Auffälligkeiten weiter unten von Hand aus.</p></div>';
+      return;
+    }
+    const t=THERAPY[stone];
+    const marked=[];
+    matched.forEach(k=>{
+      if(window.__markFinding && window.__markFinding(k)){
+        const f=(t.findings||[]).find(x=>x.key===k);
+        if(f) marked.push(f.label);
+      }
+    });
+    let html=warnHtml+'<div class="rec"><span class="finding">Ihre Eingaben</span>';
+    html+='<ul style="margin:6px 0;padding-left:18px;font-size:.92rem">'+
+      entered.map(e=>`<li>${escapeHtml(e)}</li>`).join('')+'</ul>';
+    if(marked.length){
+      html+='<p style="font-size:.92rem;margin:0"><strong class="key">Daraus markiert:</strong> '+
+        marked.map(m=>`<span class="pill lab">${escapeHtml(m)}</span>`).join(' ')+'</p>';
+    }else{
+      html+='<p style="font-size:.92rem;margin:0">Die eingetragenen Werte liegen im unauffälligen Bereich. Für Sie stehen damit die allgemeinen Maßnahmen im Vordergrund.</p>';
+    }
+    html+='<div class="hint-note">Diese Einschätzung ist nur eine Orientierung anhand der Grenzwerte. Bitte lassen Sie Ihre Werte ärztlich prüfen.</div></div>';
+    result.innerHTML=html;
+  };
+  row.appendChild(btn); row.appendChild(el('div','spacer'));
+  parent.appendChild(row);
+}
+
+function buildScanner(parent, stone, chosen){
+  const box=el('div','note water');
+  box.innerHTML='<h4>📷 Befunde fotografieren (automatische Auswertung)</h4>'+
+    '<p style="font-size:.9rem;margin:0 0 6px">Fotografieren Sie Ihren <strong>24-Stunden-Sammelurin-Befund, Laborbefund, die Steinanalyse oder den Arztbrief</strong>. Die App liest die Werte und schlägt passende Auffälligkeiten vor.</p>';
+  parent.appendChild(box);
+
+  const disc=el('p','scan-disc',
+    '🔒 <strong>Datenschutz-Hinweis:</strong> Für die automatische Auswertung wird das Foto an einen externen Dienst (Anthropic) übertragen und dort ausschließlich zur Auswertung verarbeitet. Die App speichert keine Bilder oder Daten. Ihre Werte können Sie alternativ jederzeit von Hand eintragen. Tipp: Persönliche Angaben (z. B. Ihren Namen) können Sie vor dem Fotografieren abdecken.');
+  parent.appendChild(disc);
+
+  // Aktive Einwilligung – schaltet den Foto-Upload erst nach Bestätigung frei
+  const consent=el('label','accept');
+  const cb=el('input'); cb.type='checkbox'; cb.id='scanConsent';
+  consent.appendChild(cb);
+  consent.appendChild(el('span',null,'Ich bin damit einverstanden, dass das Foto zur automatischen Auswertung an einen externen Dienst übertragen wird.'));
+  parent.appendChild(consent);
+
+  const drop=el('label','scanbox disabled');
+  drop.setAttribute('for','scanFile');
+  drop.innerHTML='<span class="scan-icon" aria-hidden="true">📷</span><strong>Foto auswählen oder aufnehmen</strong><p>Bitte zuerst oben die Einwilligung bestätigen</p>';
+  const input=el('input'); input.type='file'; input.id='scanFile';
+  input.accept='image/*'; input.multiple=true; input.capture='environment';
+  input.disabled=true;
+  parent.appendChild(drop); parent.appendChild(input);
+
+  cb.onchange=()=>{
+    const ok=cb.checked;
+    input.disabled=!ok;
+    drop.classList.toggle('disabled', !ok);
+    const hint=drop.querySelector('p');
+    if(hint) hint.textContent = ok ? 'Sie können mehrere Bilder hinzufügen' : 'Bitte zuerst oben die Einwilligung bestätigen';
+  };
+
+  const preview=el('div','preview'); parent.appendChild(preview);
+  const result=el('div','scan-result'); parent.appendChild(result);
+
+  const images=[]; // {data, media}
+  input.onchange=async()=>{
+    for(const file of input.files){
+      const data=await fileToB64(file);
+      images.push({data, media:file.type||'image/jpeg'});
+      const img=el('img'); img.src='data:'+ (file.type||'image/jpeg') +';base64,'+data;
+      preview.appendChild(img);
+    }
+    input.value='';
+    if(images.length){ runAnalysis(); }
+  };
+
+  async function runAnalysis(){
+    result.innerHTML='<div class="rec"><span class="spinner"></span>Die Befunde werden ausgewertet …</div>';
+    try{
+      const findingsList = (THERAPY[stone].findings||[]).map(f=>`- "${f.key}": ${f.label}`).join('\n');
+      const sys = `Du bist ein medizinischer Assistent, der Laborbefunde zur Harnsteinvorbeugung auswertet. Der Steintyp des Patienten ist "${THERAPY[stone].title}". `+
+        `Analysiere die Bilder (24h-Sammelurin, Laborbefund, Steinanalyse oder Arztbrief). `+
+        `Ordne erkannte Auffälligkeiten den folgenden vordefinierten Kategorien zu:\n${findingsList}\n\n`+
+        `Antworte AUSSCHLIESSLICH mit gültigem JSON ohne Markdown, in folgendem Format:\n`+
+        `{"erkannt": true/false, "befundtyp":"kurze Bezeichnung", "werte":[{"name":"Parameter","wert":"Wert mit Einheit","bewertung":"normal/erhöht/erniedrigt"}], "kategorien":["key1","key2"], "hinweis":"ein kurzer, patientenverständlicher Satz"}\n`+
+        `"kategorien" enthält nur Schlüssel aus der obigen Liste, die zu den Befunden passen. Wenn nichts Eindeutiges erkennbar ist, setze "erkannt": false. Erfinde keine Werte.`;
+
+      const content=[];
+      images.forEach(im=>content.push({type:'image',source:{type:'base64',media_type:im.media,data:im.data}}));
+      content.push({type:'text',text:'Bitte werte diese Befunde aus und antworte nur im vorgegebenen JSON-Format.'});
+
+      const resp=await fetch(SCANNER.endpoint,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-6',max_tokens:1000,
+          system:sys,
+          messages:[{role:'user',content}]
+        })
+      });
+      if(!resp.ok){ throw new Error('API-Status '+resp.status); }
+      const data=await resp.json();
+      let text=(data.content||[]).map(i=>i.type==='text'?i.text:'').join('\n');
+      text=text.replace(/```json|```/g,'').trim();
+      const parsed=JSON.parse(text);
+      showResult(parsed);
+    }catch(err){
+      console.error('Scanner-Auswertung fehlgeschlagen:', err);
+      result.innerHTML='<div class="note amber" style="margin:0"><h4>Auswertung nicht möglich</h4>'+
+        '<p style="margin:0;font-size:.9rem">Die automatische Auswertung hat nicht geklappt. Der Foto-Scanner braucht eine Internetverbindung. Wenn Sie diese Seite als heruntergeladene Datei nutzen, ist die automatische Auswertung nicht verfügbar – Sie können die Werte aber einfach unten von Hand eintragen oder die Auffälligkeiten auswählen.</p></div>';
+    }
+  }
+
+  function showResult(p){
+    if(!p || !p.erkannt){
+      result.innerHTML='<div class="note water" style="margin:0"><h4>Nichts Eindeutiges erkannt</h4>'+
+        '<p style="margin:0;font-size:.9rem">Aus den Bildern ließ sich keine eindeutige Auffälligkeit ablesen. Bitte wählen Sie unten von Hand aus oder besprechen Sie die Werte ärztlich.</p></div>';
+      return;
+    }
+    let html='<div class="rec"><span class="finding">Automatische Auswertung</span>';
+    html+=`<h4>${escapeHtml(p.befundtyp||'Befund erkannt')}</h4>`;
+    if(Array.isArray(p.werte)&&p.werte.length){
+      html+='<ul style="margin:6px 0;padding-left:18px;font-size:.92rem">';
+      p.werte.forEach(w=>{
+        const tag = w.bewertung && w.bewertung!=='normal' ? ` <span class="pill lab">${escapeHtml(w.bewertung)}</span>`:'';
+        html+=`<li>${escapeHtml(w.name||'')}: <strong>${escapeHtml(w.wert||'')}</strong>${tag}</li>`;
+      });
+      html+='</ul>';
+    }
+    if(p.hinweis) html+=`<p style="font-size:.92rem">${escapeHtml(p.hinweis)}</p>`;
+    const keys=(p.kategorien||[]).filter(k=>(THERAPY[stone].findings||[]).some(f=>f.key===k));
+    if(keys.length){
+      html+='<p style="font-size:.9rem;margin-top:8px"><strong class="key">Passende Auffälligkeiten wurden unten markiert.</strong></p>';
+    }
+    html+='<div class="hint-note">Diese automatische Auswertung ist nur ein Vorschlag. Bitte lassen Sie die Werte ärztlich prüfen.</div>';
+    html+='</div>';
+    result.innerHTML=html;
+    keys.forEach(k=>{ if(window.__markFinding) window.__markFinding(k); });
+  }
+}
+
+function fileToB64(file){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();
+    r.onload=()=>res(String(r.result).split(',')[1]);
+    r.onerror=()=>rej(new Error('read'));
+    r.readAsDataURL(file);
+  });
+}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));}
+
+/* ============================================================
+   START
+   ============================================================ */
+/* Header-Logo setzen */
+(function(){ const m=document.getElementById('brandMark'); if(m) m.src=LOGO_ICON; })();
+
+/* Anklickbarer Fortschritt: zu besuchtem Schritt zurückspringen */
+crumbs.addEventListener('click', e=>{
+  const d=e.target.closest ? e.target.closest('.pdot.can') : null;
+  if(d){ jumpToStep(+d.dataset.step); }
+});
+
+/* Fußzeile: „Über diese App" / Impressum öffnen */
+(function(){
+  const a=document.getElementById('aboutLink');
+  if(a) a.onclick=()=>{ if(!stack.length || stack[stack.length-1].id!=='about') go('about'); };
+})();
+
+/* Glossar-Pop-over (antippbare Fachbegriff-Erklärungen) */
+(function(){
+  const pop=document.createElement('div'); pop.id='glossPop'; document.body.appendChild(pop);
+  function hide(){ pop.classList.remove('show'); }
+  document.addEventListener('click',e=>{
+    const g=e.target.closest ? e.target.closest('.gloss') : null;
+    if(g){
+      e.stopPropagation();
+      pop.textContent=g.getAttribute('data-def')||'';
+      pop.classList.add('show');
+      const r=g.getBoundingClientRect();
+      const pw=Math.min(270, window.innerWidth-24);
+      pop.style.width=pw+'px';
+      let left=r.left+window.scrollX;
+      const maxLeft=window.scrollX+window.innerWidth-12-pw;
+      if(left>maxLeft) left=maxLeft;
+      if(left<window.scrollX+12) left=window.scrollX+12;
+      pop.style.left=left+'px';
+      pop.style.top=(r.bottom+window.scrollY+8)+'px';
+    } else { hide(); }
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape') hide();
+    else if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('gloss')){ e.preventDefault(); e.target.click(); }
+  });
+  window.addEventListener('scroll',hide,true);
+})();
+
+home();
+
+</script>
+</body>
+</html>
