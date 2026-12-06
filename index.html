@@ -138,6 +138,17 @@
   .plan-sec-n{display:inline-flex;width:25px;height:25px;flex:0 0 25px;border-radius:50%;
     background:var(--water);color:#fff;font-size:.82rem;align-items:center;justify-content:center;}
   .plan-stone{font-weight:700;color:var(--water-deep);margin:0 0 8px;}
+  /* Sprach-Umschalter (nur Startseite) */
+  .lang-switch{display:inline-flex;gap:4px;padding:4px;margin:0 0 18px;
+    background:var(--sky);border:1.5px solid var(--line);border-radius:999px;}
+  .lang-opt{font:inherit;font-size:.9rem;font-weight:700;cursor:pointer;
+    border:none;background:transparent;color:var(--ink-soft);
+    border-radius:999px;padding:7px 15px;display:inline-flex;align-items:center;gap:6px;transition:.16s;}
+  .lang-opt .lang-flag{font-size:1.05rem;line-height:1;}
+  .lang-opt:hover{color:var(--water-deep);}
+  .lang-opt.active{background:#fff;color:var(--water-deep);box-shadow:0 1px 4px -1px rgba(11,40,46,.25);}
+  .lang-opt:focus-visible{outline:3px solid var(--water-bright);outline-offset:2px;}
+
   /* App-Fußzeile (Jahr & Version) */
   .appfoot{text-align:center;font-size:.74rem;letter-spacing:.3px;color:var(--ink-faint);
     margin:26px 4px 10px;}
@@ -416,13 +427,13 @@
     <img id="brandMark" class="brandmark" alt="" aria-hidden="true">
     <div class="brand">
       <h1>Wuppertaler Steinkompass</h1>
-      <p>Ihr persönlicher Leitfaden zur Vorbeugung von Nierensteinen</p>
+      <p id="brandSub">Ihr persönlicher Leitfaden zur Vorbeugung von Nierensteinen</p>
     </div>
   </header>
 
   <div class="prog" id="crumbs"></div>
   <main id="screen" aria-live="polite"></main>
-  <footer class="appfoot">© 2026 · Version 1.0 · <button type="button" class="footlink" id="aboutLink">Informationen</button></footer>
+  <footer class="appfoot"><span id="footVer">© 2026 · Version 2.0</span> · <button type="button" class="footlink" id="aboutLink">Informationen</button></footer>
 </div>
 
 <div class="navbar" id="navbar" hidden>
@@ -496,9 +507,48 @@ backBtn.onclick = back;
 homeBtn.onclick = home;
 
 /* ============================================================
+   SPRACHE / LANGUAGE  –  Deutsch · English
+   Jede Inhaltsstruktur gibt es als …_DE und …_EN. applyLang()
+   schaltet die aktiven Bindungen um und aktualisiert die festen
+   Oberflächen-Texte. L() liefert bei {de,en}-Objekten die aktive
+   Sprache und reicht einfache Strings unverändert durch.
+   ============================================================ */
+let LANG = 'de';
+try { const _s=localStorage.getItem('wsk_lang'); if(_s==='de'||_s==='en') LANG=_s; } catch(e){}
+function L(v){
+  if(v && typeof v==='object' && !Array.isArray(v) && ('de' in v || 'en' in v)){
+    return (v[LANG]!=null ? v[LANG] : (v.de!=null ? v.de : v.en)) || '';
+  }
+  return v;
+}
+/* aktive, sprachabhängige Inhaltsdaten (von applyLang gesetzt) */
+let STONES, THERAPY, RISK_CRITERIA, GENERAL_MEASURES, FOLLOWUP_RECS, FOLLOWUP_TIP, MYTHS, GLOSSARY;
+function applyLang(){
+  const en = (LANG==='en');
+  STONES           = en?STONES_EN:STONES_DE;
+  THERAPY          = en?THERAPY_EN:THERAPY_DE;
+  RISK_CRITERIA    = en?RISK_CRITERIA_EN:RISK_CRITERIA_DE;
+  GENERAL_MEASURES = en?GENERAL_MEASURES_EN:GENERAL_MEASURES_DE;
+  FOLLOWUP_RECS    = en?FOLLOWUP_RECS_EN:FOLLOWUP_RECS_DE;
+  FOLLOWUP_TIP     = en?FOLLOWUP_TIP_EN:FOLLOWUP_TIP_DE;
+  MYTHS            = en?MYTHS_EN:MYTHS_DE;
+  GLOSSARY         = en?GLOSSARY_EN:GLOSSARY_DE;
+  try{ document.documentElement.lang = LANG; }catch(e){}
+  document.title = en ? 'Wuppertaler Steinkompass – Kidney Stone Prevention Guide'
+                      : 'Wuppertaler Steinkompass – Leitfaden zur Steinvorbeugung';
+  const sub=document.getElementById('brandSub');
+  if(sub) sub.textContent = en ? 'Your personal guide to preventing kidney stones'
+                               : 'Ihr persönlicher Leitfaden zur Vorbeugung von Nierensteinen';
+  if(backBtn) backBtn.textContent = en ? '← Back' : '← Zurück';
+  if(homeBtn) homeBtn.textContent = en ? 'Restart' : 'Neu starten';
+  const ab=document.getElementById('aboutLink'); if(ab) ab.textContent = en ? 'Information' : 'Informationen';
+}
+function setLang(l){ if(l!=='de'&&l!=='en') return; LANG=l; try{localStorage.setItem('wsk_lang',l);}catch(e){} applyLang(); render(); }
+
+/* ============================================================
    GLOSSAR – Fachbegriffe mit antippbarer Ein-Satz-Erklärung
    ============================================================ */
-const GLOSSARY = [
+const GLOSSARY_DE = [
   {t:'Kalziumhydrogenphosphat-Dihydrat', d:'Chemischer Name für Brushit, eine Unterform der Kalziumphosphat-Steine.'},
   {t:'renal-tubuläre Azidose', d:'Eine Störung, bei der die Niere den Urin nicht richtig ansäuern kann – der Urin bleibt zu basisch.'},
   {t:'Hyperparathyreoidismus', d:'Eine Überfunktion der Nebenschilddrüsen, die den Kalziumspiegel im Blut erhöht.'},
@@ -522,6 +572,31 @@ const GLOSSARY = [
   {t:'Urin-pH', d:'Maß dafür, wie sauer oder basisch der Urin ist.'},
   {t:'Thiazid', d:'Eine Gruppe entwässernder Medikamente, die die Kalziummenge im Urin senken.'},
   {t:'RTA', d:'Abkürzung für renal-tubuläre Azidose – eine Übersäuerungsstörung der Niere.'}
+];
+const GLOSSARY_EN = [
+  {t:'calcium hydrogen phosphate dihydrate', d:'The chemical name for brushite, a subtype of calcium phosphate stones.'},
+  {t:'renal tubular acidosis', d:'A disorder in which the kidney cannot acidify the urine properly – the urine stays too alkaline.'},
+  {t:'hyperparathyroidism', d:'An overactive parathyroid gland that raises the calcium level in the blood.'},
+  {t:'hydrochlorothiazide', d:'A diuretic medication (thiazide) that lowers the amount of calcium in the urine.'},
+  {t:'sodium bicarbonate', d:'„Baking soda" – raises the urine pH, making the urine less acidic.'},
+  {t:'carbonate apatite', d:'The more common subtype of calcium phosphate stones (also called „dahllite").'},
+  {t:'antibiogram', d:'A lab test showing which antibiotic works against the bacteria found.'},
+  {t:'allopurinol', d:'A medication that lowers uric acid in the body.'},
+  {t:'L-methionine', d:'A medication that acidifies the urine (lowers the urine pH).'},
+  {t:'metaphylaxis', d:'Measures taken after a stone to specifically prevent new stones (also called recurrence prevention).'},
+  {t:'alkaline citrate', d:'A medication that makes the urine less acidic and protects against certain stones.'},
+  {t:'cystinuria', d:'An inherited metabolic disorder with increased cystine excretion in the urine.'},
+  {t:'urine culture', d:'A test that looks for bacteria in the urine and identifies the pathogen.'},
+  {t:'tiopronin', d:'A medication that lowers the cystine concentration in the urine in cystine stones.'},
+  {t:'struvite', d:'A so-called infection stone caused by urea-splitting bacteria in the urine.'},
+  {t:'dahllite', d:'Another name for carbonate apatite.'},
+  {t:'brushite', d:'A high-risk subtype of calcium phosphate stones (calcium hydrogen phosphate dihydrate).'},
+  {t:'oxalate', d:'A substance from food (e.g. spinach, rhubarb, nuts) that can promote calcium stones.'},
+  {t:'citrate', d:'A natural protective substance in the urine that inhibits stone formation.'},
+  {t:'uric acid', d:'A breakdown product of the body; too much of it can promote stones.'},
+  {t:'urine pH', d:'A measure of how acidic or alkaline the urine is.'},
+  {t:'thiazide', d:'A group of diuretic medications that lower the amount of calcium in the urine.'},
+  {t:'RTA', d:'Abbreviation for renal tubular acidosis – an acid-balance disorder of the kidney.'}
 ];
 function escReg(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
 let _glossUsed=null;
@@ -549,7 +624,7 @@ function _glossText(text, used){
     if(!best){ out+=rest; break; }
     const matched=rest.substr(best.idx,best.g.t.length);
     out+=rest.slice(0,best.idx)+
-      '<span class="gloss" tabindex="0" role="button" aria-label="Erklärung: '+escapeHtml(best.g.t)+'" data-def="'+escapeHtml(best.g.d)+'">'+
+      '<span class="gloss" tabindex="0" role="button" aria-label="'+(LANG==='en'?'Definition: ':'Erklärung: ')+escapeHtml(best.g.t)+'" data-def="'+escapeHtml(best.g.d)+'">'+
       matched+'<sup class="gi">i</sup></span>';
     used.add(best.g.t);
     rest=rest.slice(best.idx+best.g.t.length);
@@ -560,7 +635,7 @@ function _glossText(text, used){
 /* ============================================================
    MYTHEN-CHECK – kurze Richtigstellungen ("Stimmt das?")
    ============================================================ */
-const MYTHS=[
+const MYTHS_DE=[
   {q:'„Bei Nierensteinen muss ich Kalzium meiden."',
    a:'Das ist ein verbreiteter Irrtum. Eine <strong>normale Kalziumzufuhr</strong> (etwa 1–1,2 g pro Tag) schützt sogar vor den häufigsten Kalziumoxalat-Steinen, weil Kalzium das Oxalat schon im Darm bindet. Stark kalziumarme Kost kann das Steinrisiko eher erhöhen.'},
   {q:'„Viel trinken ist eher Nebensache."',
@@ -574,18 +649,33 @@ const MYTHS=[
   {q:'„Einmal Stein – dagegen kann man ohnehin nichts machen."',
    a:'Falsch. Gerade hier lässt sich viel bewirken: Mit gezielter Vorbeugung sinkt das Risiko für neue Steine deutlich.'}
 ];
+const MYTHS_EN=[
+  {q:'„With kidney stones I have to avoid calcium."',
+   a:'This is a common misconception. A <strong>normal calcium intake</strong> (about 1–1.2 g per day) actually protects against the most common calcium oxalate stones, because calcium binds oxalate already in the gut. A strongly calcium-restricted diet tends to increase stone risk.'},
+  {q:'„Drinking a lot is not that important."',
+   a:'On the contrary – an adequate fluid intake is the <strong>most effective and simplest</strong> single measure. The goal is about 2–2.5 litres of urine per day, spread evenly across the day.'},
+  {q:'„Beer helps flush out stones."',
+   a:'A myth. What helps is fluid in general – ideally water or pH-neutral drinks. Alcohol tends to dehydrate and is not suitable for prevention.'},
+  {q:'„No symptoms means everything is fine."',
+   a:'Not necessarily. Stones can grow unnoticed for a long time. That is why prevention and agreed check-ups make sense even when you currently have no symptoms.'},
+  {q:'„Dietary supplements can not do any harm."',
+   a:'Caution: high-dose vitamin C can increase oxalate formation, and calcium or vitamin D supplements should only be taken after consultation. Discuss over-the-counter products with your doctor as well.'},
+  {q:'„Once you have a stone, there is nothing you can do anyway."',
+   a:'Wrong. This is exactly where you can achieve a lot: targeted prevention clearly lowers the risk of new stones.'}
+];
 
 /* Schritt-Zuordnung für die Fortschrittsanzeige (6 sichtbare Schritte) */
 const STEP_TOTAL = 4;
 const STEPS = {
-  risk:{n:1,label:'Ihr Risiko'}, riskResult:{n:1,label:'Ihr Risiko'},
-  stoneKnown:{n:2,label:'Steinart'}, caphType:{n:2,label:'Steinart'},
-  diag:{n:3,label:'Ihre Befunde'}, findings:{n:3,label:'Ihre Befunde'},
-  plan:{n:4,label:'Ihr Plan'},
-  finish:{n:4,label:'Geschafft',done:true}
+  risk:{n:1,label:{de:'Ihr Risiko',en:'Your risk'}}, riskResult:{n:1,label:{de:'Ihr Risiko',en:'Your risk'}},
+  stoneKnown:{n:2,label:{de:'Steinart',en:'Stone type'}}, caphType:{n:2,label:{de:'Steinart',en:'Stone type'}},
+  diag:{n:3,label:{de:'Ihre Befunde',en:'Your results'}}, findings:{n:3,label:{de:'Ihre Befunde',en:'Your results'}},
+  plan:{n:4,label:{de:'Ihr Plan',en:'Your plan'}},
+  finish:{n:4,label:{de:'Geschafft',en:'Done'},done:true}
 };
 
 function render(){
+  applyLang();
   const top = stack[stack.length-1];
   const fn = SCREENS[top.id];
   screen.innerHTML = '';
@@ -600,7 +690,7 @@ function render(){
   }else{
     crumbs.className='prog';
     const pct = step.done ? 100 : Math.round(step.n/STEP_TOTAL*100);
-    const stepTxt = step.done ? 'Fertig' : `Schritt ${step.n} von ${STEP_TOTAL}`;
+    const stepTxt = step.done ? (LANG==='en'?'Done':'Fertig') : (LANG==='en'?`Step ${step.n} of ${STEP_TOTAL}`:`Schritt ${step.n} von ${STEP_TOTAL}`);
     // besuchte Schritte (im Stack vorhanden) ermitteln -> anklickbar
     const visited = new Set();
     stack.forEach(s=>{ const st=STEPS[s.id]; if(st) visited.add(st.n); });
@@ -611,12 +701,13 @@ function render(){
       else if(i<step.n) state = visited.has(i) ? 'done' : 'skip';
       else state='todo';
       const can = visited.has(i) && i!==step.n;   // nur besuchte, nicht der aktuelle
+      const jumpLbl = (LANG==='en'?`Back to step ${i}`:`Zurück zu Schritt ${i}`);
       dots += `<button type="button" class="pdot ${state}${can?' can':''}" data-step="${i}"`+
-              `${can?` aria-label="Zurück zu Schritt ${i}"`:' tabindex="-1" aria-hidden="true"'}>${i}</button>`;
+              `${can?` aria-label="${jumpLbl}"`:' tabindex="-1" aria-hidden="true"'}>${i}</button>`;
     }
     crumbs.innerHTML =
       `<div class="prog-head"><span class="prog-step">${stepTxt}</span>`+
-      `<span class="prog-label">${step.label}</span></div>`+
+      `<span class="prog-label">${L(step.label)}</span></div>`+
       `<div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>`+
       `<div class="prog-dots">${dots}</div>`;
   }
@@ -657,7 +748,7 @@ function primaryRow(c, label, onClick, enabled){
    ============================================================ */
 
 /* Steinarten + Häufigkeiten (Patienten-Formulierung) */
-const STONES = [
+const STONES_DE = [
   {key:'caox',  name:'Kalziumoxalat-Stein',   freq:'70–85 %',  freqNum:'häufigster Stein', note:'Mit Abstand am häufigsten.'},
   {key:'caph',  name:'Kalziumphosphat-Stein', freq:'ca. 6 %',  freqNum:'eher selten'},
   {key:'uric',  name:'Harnsäure-Stein',       freq:'10–15 %',  freqNum:'recht häufig'},
@@ -666,13 +757,22 @@ const STONES = [
   {key:'cyst',  name:'Zystin-Stein',          freq:'ca. 0,5 %',freqNum:'sehr selten, erblich'},
   {key:'rare',  name:'Seltener Stein / unklar',freq:'unter 0,5 %',freqNum:'z. B. Xanthin, Medikamentenstein'}
 ];
+const STONES_EN = [
+  {key:'caox',  name:'Calcium oxalate stone',   freq:'70–85 %',  freqNum:'most common stone', note:'By far the most common.'},
+  {key:'caph',  name:'Calcium phosphate stone', freq:'approx. 6 %',  freqNum:'fairly rare'},
+  {key:'uric',  name:'Uric acid stone',         freq:'10–15 %',  freqNum:'quite common'},
+  {key:'amur',  name:'Ammonium urate stone',    freq:'under 1 %',freqNum:'very rare'},
+  {key:'stru',  name:'Struvite / infection stone', freq:'5–10 %', freqNum:'caused by urinary infections'},
+  {key:'cyst',  name:'Cystine stone',           freq:'approx. 0.5 %',freqNum:'very rare, inherited'},
+  {key:'rare',  name:'Rare stone / unclear',    freq:'under 0.5 %',freqNum:'e.g. xanthine, drug-induced stone'}
+];
 
 /* ------------------------------------------------------------
    Steinspezifische Empfehlungen je Auffälligkeit (Abb. 7–12)
    Jede Auffälligkeit -> Patienten-erklärung + Maßnahmen.
    'meds' werden grundsätzlich als verschreibungspflichtig markiert.
    ------------------------------------------------------------ */
-const THERAPY = {
+const THERAPY_DE = {
   caox: {
     title:'Kalziumoxalat-Steine',
     heading:'Vorbeugung bei Kalziumoxalat-Steinen',
@@ -862,6 +962,196 @@ const THERAPY = {
     rareNote:true
   }
 };
+const THERAPY_EN = {
+  caox: {
+    title:'Calcium oxalate stones',
+    heading:'Prevention of calcium oxalate stones',
+    intro:'For these stones the most important basis is always the general prevention (see the section „Applies to all stone types"). In addition, targeted prevention depends on what was abnormal in your metabolic work-up.',
+    findings:[
+      {key:'hcalc1',label:'Too much calcium in the urine (mildly raised, 5–8 mmol/day)',
+        diet:['Reduce table salt (< 6 g/day)','Keep protein moderate'],
+        meds:['Alkaline citrate 9–12 g/day','or sodium bicarbonate'],
+        explain:'More calcium than usual is lost through the urine. Alkaline citrate can help slow down crystal formation.'},
+      {key:'hcalc2',label:'Clearly too much calcium in the urine (over 8 mmol/day)',
+        diet:['Reduce table salt (< 6 g/day)'],
+        meds:['Hydrochlorothiazide 25–50 mg/day'],
+        explain:'When calcium excretion is strongly raised, a diuretic (thiazide) can lower the amount of calcium in the urine.'},
+      {key:'hypocit',label:'Too little citrate in the urine (under 1.7 mmol/day)',
+        diet:['Citrus fruit / lemon juice can help'],
+        meds:['Alkaline citrate 9–12 g/day (target urine pH under 7)'],
+        explain:'Citrate protects against stone formation. If there is too little of it, alkaline citrate can raise the level.'},
+      {key:'hyperox',label:'Too much oxalate in the urine (over 0.5 mmol/day)',
+        diet:['Reduce oxalate-rich foods (e.g. rhubarb, spinach, chard, beetroot, nuts, chocolate, black tea)','Enough calcium with meals (binds oxalate in the gut)'],
+        meds:['Magnesium 200–400 mg/day','for values 0.5–1 mmol/day: alkaline citrate 9–12 g/day','for over 1 mmol/day: additionally vitamin B6 (pyridoxine), start approx. 5 mg/kg body weight'],
+        explain:'Oxalate together with calcium forms the stones. Diet and, if needed, magnesium/vitamin B6 can counteract this.'},
+      {key:'hyperur',label:'Too much uric acid in the urine (over 4 mmol/day)',
+        diet:['Less meat, offal and alcohol','low-purine diet'],
+        meds:['Alkaline citrate 9–12 g/day plus allopurinol 100 mg/day'],
+        explain:'Uric acid crystals can trigger calcium oxalate stone formation. Allopurinol lowers uric acid.'},
+      {key:'hyperur2',label:'Too much uric acid in the urine AND raised uric acid in the blood',
+        diet:['low-purine diet','avoid alcohol'],
+        meds:['Alkaline citrate 9–12 g/day plus allopurinol 100–300 mg/day'],
+        explain:'If both urine and blood values are raised, allopurinol is usually dosed higher.'},
+      {key:'hypomag',label:'Too little magnesium in the urine (under 3 mmol/day)',
+        diet:['magnesium-rich diet'],
+        meds:['Magnesium 200–400 mg/day'],
+        explain:'Magnesium acts as a natural protective factor against stones.'}
+    ]
+  },
+  caph: {
+    title:'Calcium phosphate stones',
+    heading:'Prevention of calcium phosphate stones',
+    intro:'The exact subtype is given in your stone analysis. As long as it is not known, the following general points apply.',
+    findings:[
+      {key:'hcalc1',label:'Too much calcium in the urine (mildly raised, 5–8 mmol/day) and/or acid-balance disorder',
+        diet:['Reduce table salt'],
+        meds:['Alkaline citrate 9–12 g/day'],
+        explain:'Alkaline citrate supports the balance in the urine.'},
+      {key:'hcalc2',label:'Clearly too much calcium in the urine (over 8 mmol/day)',
+        diet:['Reduce table salt'],
+        meds:['Alkaline citrate plus hydrochlorothiazide 25–50 mg/day'],
+        explain:'The thiazide lowers the amount of calcium, alkaline citrate adds to this.'},
+      {key:'highph',label:'Persistently high urine pH (over 5.8)',
+        diet:[],
+        meds:['after excluding infection and acid-balance disorder (RTA): L-methionine, to set the urine pH to 5.8–6.2'],
+        explain:'A too high (alkaline) urine pH promotes calcium phosphate stones. It is important to first exclude a urinary infection and renal tubular acidosis.'},
+      {key:'hcalciemia',label:'Raised calcium in the blood',
+        diet:[],
+        meds:[],
+        lab:'Here an overactive parathyroid gland (hyperparathyroidism) should be clarified by a doctor.',
+        explain:'Raised blood calcium needs a medical search for the cause.'},
+      {key:'infect',label:'Urinary infection detected',
+        diet:[],
+        meds:['targeted antibiotics as prescribed by a doctor'],
+        explain:'An infection should be treated specifically.'}
+    ]
+  },
+  caph_apatite: {
+    title:'Calcium phosphate stones (carbonate apatite/dahllite)',
+    heading:'Prevention of carbonate apatite stones (dahllite)',
+    intro:'Carbonate apatite (also called „dahllite") is the more common form of calcium phosphate stones. It is often linked to a too high urine pH, urinary infections, an acid-balance disorder of the kidney (renal tubular acidosis) or an overactive parathyroid gland.',
+    findings:[
+      {key:'hcalc1',label:'Too much calcium in the urine (mildly raised, 5–8 mmol/day) and/or acid-balance disorder',
+        diet:['Reduce table salt'],
+        meds:['Alkaline citrate 9–12 g/day'],
+        explain:'Alkaline citrate supports the balance in the urine.'},
+      {key:'hcalc2',label:'Clearly too much calcium in the urine (over 8 mmol/day)',
+        diet:['Reduce table salt'],
+        meds:['Alkaline citrate plus hydrochlorothiazide 25–50 mg/day'],
+        explain:'The thiazide lowers the amount of calcium, alkaline citrate adds to this.'},
+      {key:'highph',label:'Persistently high urine pH (over 5.8)',
+        diet:[],
+        meds:['after excluding infection and acid-balance disorder (RTA): L-methionine, to set the urine pH to 5.8–6.2'],
+        explain:'A too high (alkaline) urine pH promotes these stones. It is important to first exclude a urinary infection and renal tubular acidosis.'},
+      {key:'hcalciemia',label:'Raised calcium in the blood',
+        diet:[],
+        meds:[],
+        lab:'Here an overactive parathyroid gland (hyperparathyroidism) should be clarified by a doctor.',
+        explain:'Raised blood calcium needs a medical search for the cause.'},
+      {key:'infect',label:'Urinary infection detected',
+        diet:[],
+        meds:['targeted antibiotics as prescribed by a doctor'],
+        explain:'An infection should be treated specifically.'}
+    ]
+  },
+  caph_brushite: {
+    title:'Calcium phosphate stones (brushite)',
+    heading:'Prevention of brushite stones',
+    intro:'Brushite (calcium hydrogen phosphate dihydrate) is a high-risk form of calcium phosphate stones and needs particularly consistent prevention.',
+    fixed:{
+      steps:[
+        {h:'Important work-up beforehand',t:'Before targeted prevention, an overactive parathyroid gland (hyperparathyroidism) and an acid-balance disorder of the kidney (renal tubular acidosis) should be excluded by a doctor.'}
+      ]
+    },
+    findings:[
+      {key:'hcalc2',label:'Too much calcium in the urine (over 8 mmol/day)',
+        diet:['Reduce table salt'],
+        meds:['Hydrochlorothiazide 25–50 mg/day'],
+        explain:'In brushite stones a diuretic (thiazide) lowers the amount of calcium in the urine.'}
+    ]
+  },
+  uric: {
+    title:'Uric acid stones',
+    heading:'Prevention of uric acid stones',
+    intro:'Uric acid stones form mainly with too acidic urine and/or too much uric acid. One special feature: existing uric acid stones can often be dissolved again simply by raising the urine pH (chemolitholysis).',
+    findings:[
+      {key:'acid',label:'Persistently too acidic urine (urine pH under 5.8 / „acid rigidity")',
+        diet:['low-purine diet','drink plenty'],
+        meds:['Alkaline citrate or sodium bicarbonate, dosed by urine pH','To dissolve existing stones: target pH 7.0–7.2','For prevention: target pH 6.5–6.8'],
+        explain:'Too acidic urine lets uric acid crystallise. If the urine is made less acidic in a targeted way with alkaline citrates, existing stones can dissolve and new ones be prevented.'},
+      {key:'hyperur',label:'Too much uric acid in the urine (over 4 mmol/day), without raised blood uric acid',
+        diet:['less meat, offal, alcohol'],
+        meds:['Allopurinol 100 mg/day'],
+        explain:'Allopurinol lowers uric acid production.'},
+      {key:'hyperur2',label:'Too much uric acid in the urine AND raised uric acid in the blood',
+        diet:['low-purine diet'],
+        meds:['Allopurinol 100–300 mg/day'],
+        explain:'If the blood value is raised at the same time, the dose is higher.'}
+    ]
+  },
+  amur: {
+    title:'Ammonium urate stones',
+    heading:'Prevention of ammonium urate stones',
+    intro:'These rare stones often arise in connection with urinary infections, malnutrition or a strongly uric-acid-rich vegetarian diet.',
+    findings:[
+      {key:'infect',label:'Urinary infection detected (urine pH over 6.5)',
+        diet:[],
+        meds:['targeted antibiotics as prescribed by a doctor'],
+        explain:'The triggering infection should be treated specifically.'},
+      {key:'noinfect',label:'High urine pH (over 6.5), but no infection',
+        diet:[],
+        meds:['L-methionine, to acidify the urine (target pH 5.8–6.2)'],
+        explain:'A too alkaline urine is carefully acidified.'},
+      {key:'hyperur',label:'Too much uric acid in the urine',
+        diet:['low-purine diet'],
+        meds:['Allopurinol (alternatively febuxostat)'],
+        explain:'Lowers uric acid levels in blood and/or urine.'}
+    ]
+  },
+  stru: {
+    title:'Struvite / infection stones',
+    heading:'Prevention of struvite / infection stones',
+    intro:'Struvite stones („infection stones") are caused by certain bacteria in the urine.',
+    preNote:{
+      title:'First: extended work-up recommended',
+      body:'For infection stones an extended work-up should be done first. This includes a <strong>urine pH day profile</strong>, a <strong>urine culture with antibiogram</strong> (test of which antibiotic works) and – if stones were removed – a <strong>microbiological examination of the stones</strong>. This allows the triggering infection to be treated specifically.'
+    },
+    fixed:{
+      steps:[
+        {h:'Remove stones completely',t:'A complete surgical removal of all stone fragments is aimed for – otherwise bacterial „nests" remain.'},
+        {h:'Treat the infection specifically',t:'A targeted antibiotic therapy guided by the antibiogram, if needed also preventively, is central.', med:true},
+        {h:'Acidify in case of repeated stones',t:'If new stones still occur, L-methionine can acidify the urine (target pH 5.8–6.2).', med:true}
+      ]
+    }
+  },
+  cyst: {
+    title:'Cystine stones',
+    heading:'Prevention of cystine stones',
+    intro:'Cystine stones are based on an inherited metabolic disorder (cystinuria). Prevention rests on three pillars.',
+    fixed:{
+      steps:[
+        {h:'Drink very large amounts',t:'A very high fluid intake with the goal of a <strong>urine output</strong> of more than 3.5 litres per day in adults (in children the target is lower and depends on body size – it is set by a doctor).'},
+        {h:'Alkalisation of the urine (raising the urine pH)',t:'Alkaline citrate or sodium bicarbonate, to keep the urine pH permanently above 7.5.', med:true}
+      ]
+    },
+    findings:[
+      {key:'low',label:'Cystine in the urine under 3 mmol/day',
+        diet:[],
+        meds:['Tiopronin – only if stones keep occurring despite drinking and alkalisation of the urine (raising the urine pH)'],
+        explain:'As long as excretion is lower, drinking plus alkalisation of the urine (raising the urine pH) is often enough.'},
+      {key:'high',label:'Cystine in the urine over 3 mmol/day',
+        diet:[],
+        meds:['Tiopronin 2× 250 mg/day, up to a maximum of 2 g/day'],
+        explain:'With higher excretion, tiopronin is used in addition.'}
+    ]
+  },
+  rare: {
+    title:'Rare stones',
+    heading:'Prevention of rare stones',
+    intro:'Rare stones include, for example, xanthine stones, 2,8-dihydroxyadenine stones, matrix stones and drug-induced stones. There is no simple standard recommendation for these stones.',
+    rareNote:true
+  }
+};
 
 /* ------------------------------------------------------------
    Manuelle Werteingabe je Steinart.
@@ -880,57 +1170,57 @@ const MG = {ca:1/40.08, ox:1/88.02, cit:1/192.12, hs:1/168.11, mg:1/24.305, cyst
 
 const INPUTS = {
   caox:[
-    {id:'ca', label:'Kalzium im 24-Stunden-Urin', ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
-      units:[{u:'mmol/24h',f:1,hint:'Normal meist unter 5'},{u:'mg/24h',f:MG.ca,hint:'Normal meist unter ~200'}]},
-    {id:'cit', label:'Zitrat im 24-Stunden-Urin', ev:n=>n<1.7?['hypocit']:[],
-      units:[{u:'mmol/24h',f:1,hint:'Zu wenig unter 1,7'},{u:'mg/24h',f:MG.cit,hint:'Zu wenig unter ~325'}]},
-    {id:'ox', label:'Oxalat im 24-Stunden-Urin', ev:n=>n>0.5?['hyperox']:[],
-      units:[{u:'mmol/24h',f:1,hint:'Zu viel ab 0,5'},{u:'mg/24h',f:MG.ox,hint:'Zu viel ab ~44'}]},
-    {id:'hs', label:'Harnsäure im 24-Stunden-Urin', ev:n=>n>4?['hyperur']:[],
-      units:[{u:'mmol/24h',f:1,hint:'Zu viel ab 4'},{u:'mg/24h',f:MG.hs,hint:'Zu viel ab ~670'}]},
-    {id:'mg', label:'Magnesium im 24-Stunden-Urin', ev:n=>n<3?['hypomag']:[],
-      units:[{u:'mmol/24h',f:1,hint:'Zu wenig unter 3'},{u:'mg/24h',f:MG.mg,hint:'Zu wenig unter ~73'}]}
+    {id:'ca', label:{de:'Kalzium im 24-Stunden-Urin',en:'Calcium in 24-hour urine'}, ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
+      units:[{u:'mmol/24h',f:1,hint:{de:'Normal meist unter 5',en:'Normal usually under 5'}},{u:'mg/24h',f:MG.ca,hint:{de:'Normal meist unter ~200',en:'Normal usually under ~200'}}]},
+    {id:'cit', label:{de:'Zitrat im 24-Stunden-Urin',en:'Citrate in 24-hour urine'}, ev:n=>n<1.7?['hypocit']:[],
+      units:[{u:'mmol/24h',f:1,hint:{de:'Zu wenig unter 1,7',en:'Too little under 1.7'}},{u:'mg/24h',f:MG.cit,hint:{de:'Zu wenig unter ~325',en:'Too little under ~325'}}]},
+    {id:'ox', label:{de:'Oxalat im 24-Stunden-Urin',en:'Oxalate in 24-hour urine'}, ev:n=>n>0.5?['hyperox']:[],
+      units:[{u:'mmol/24h',f:1,hint:{de:'Zu viel ab 0,5',en:'Too much from 0.5'}},{u:'mg/24h',f:MG.ox,hint:{de:'Zu viel ab ~44',en:'Too much from ~44'}}]},
+    {id:'hs', label:{de:'Harnsäure im 24-Stunden-Urin',en:'Uric acid in 24-hour urine'}, ev:n=>n>4?['hyperur']:[],
+      units:[{u:'mmol/24h',f:1,hint:{de:'Zu viel ab 4',en:'Too much from 4'}},{u:'mg/24h',f:MG.hs,hint:{de:'Zu viel ab ~670',en:'Too much from ~670'}}]},
+    {id:'mg', label:{de:'Magnesium im 24-Stunden-Urin',en:'Magnesium in 24-hour urine'}, ev:n=>n<3?['hypomag']:[],
+      units:[{u:'mmol/24h',f:1,hint:{de:'Zu wenig unter 3',en:'Too little under 3'}},{u:'mg/24h',f:MG.mg,hint:{de:'Zu wenig unter ~73',en:'Too little under ~73'}}]}
   ],
   caph:[
-    {id:'ca', label:'Kalzium im 24-Stunden-Urin', ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
-      units:[{u:'mmol/24h',f:1,hint:'Normal meist unter 5'},{u:'mg/24h',f:MG.ca,hint:'Normal meist unter ~200'}]},
-    {id:'ph', label:'Urin-pH (höchster Tageswert)', ev:n=>n>5.8?['highph']:[],
-      units:[{u:'pH',f:1,hint:'Auffällig ab 5,8'}]},
-    {id:'cab', label:'Kalzium im Blut (Serum)', ev:n=>n>2.6?['hcalciemia']:[],
-      units:[{u:'mmol/l',f:1,hint:'Erhöht über 2,6 (normal 2,2–2,6)'},{u:'mg/dl',f:MG.cab,hint:'Erhöht über ~10,4 (normal 8,8–10,4)'}]}
+    {id:'ca', label:{de:'Kalzium im 24-Stunden-Urin',en:'Calcium in 24-hour urine'}, ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
+      units:[{u:'mmol/24h',f:1,hint:{de:'Normal meist unter 5',en:'Normal usually under 5'}},{u:'mg/24h',f:MG.ca,hint:{de:'Normal meist unter ~200',en:'Normal usually under ~200'}}]},
+    {id:'ph', label:{de:'Urin-pH (höchster Tageswert)',en:'Urine pH (highest daily value)'}, ev:n=>n>5.8?['highph']:[],
+      units:[{u:'pH',f:1,hint:{de:'Auffällig ab 5,8',en:'Abnormal from 5.8'}}]},
+    {id:'cab', label:{de:'Kalzium im Blut (Serum)',en:'Calcium in blood (serum)'}, ev:n=>n>2.6?['hcalciemia']:[],
+      units:[{u:'mmol/l',f:1,hint:{de:'Erhöht über 2,6 (normal 2,2–2,6)',en:'Raised above 2.6 (normal 2.2–2.6)'}},{u:'mg/dl',f:MG.cab,hint:{de:'Erhöht über ~10,4 (normal 8,8–10,4)',en:'Raised above ~10.4 (normal 8.8–10.4)'}}]}
   ],
   caph_apatite:[
-    {id:'ca', label:'Kalzium im 24-Stunden-Urin', ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
-      units:[{u:'mmol/24h',f:1,hint:'Normal meist unter 5'},{u:'mg/24h',f:MG.ca,hint:'Normal meist unter ~200'}]},
-    {id:'ph', label:'Urin-pH (höchster Tageswert)', ev:n=>n>5.8?['highph']:[],
-      units:[{u:'pH',f:1,hint:'Auffällig ab 5,8'}]},
-    {id:'cab', label:'Kalzium im Blut (Serum)', ev:n=>n>2.6?['hcalciemia']:[],
-      units:[{u:'mmol/l',f:1,hint:'Erhöht über 2,6 (normal 2,2–2,6)'},{u:'mg/dl',f:MG.cab,hint:'Erhöht über ~10,4 (normal 8,8–10,4)'}]}
+    {id:'ca', label:{de:'Kalzium im 24-Stunden-Urin',en:'Calcium in 24-hour urine'}, ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
+      units:[{u:'mmol/24h',f:1,hint:{de:'Normal meist unter 5',en:'Normal usually under 5'}},{u:'mg/24h',f:MG.ca,hint:{de:'Normal meist unter ~200',en:'Normal usually under ~200'}}]},
+    {id:'ph', label:{de:'Urin-pH (höchster Tageswert)',en:'Urine pH (highest daily value)'}, ev:n=>n>5.8?['highph']:[],
+      units:[{u:'pH',f:1,hint:{de:'Auffällig ab 5,8',en:'Abnormal from 5.8'}}]},
+    {id:'cab', label:{de:'Kalzium im Blut (Serum)',en:'Calcium in blood (serum)'}, ev:n=>n>2.6?['hcalciemia']:[],
+      units:[{u:'mmol/l',f:1,hint:{de:'Erhöht über 2,6 (normal 2,2–2,6)',en:'Raised above 2.6 (normal 2.2–2.6)'}},{u:'mg/dl',f:MG.cab,hint:{de:'Erhöht über ~10,4 (normal 8,8–10,4)',en:'Raised above ~10.4 (normal 8.8–10.4)'}}]}
   ],
   caph_brushite:[
-    {id:'ca', label:'Kalzium im 24-Stunden-Urin', ev:n=>n>8?['hcalc2']:[],
-      units:[{u:'mmol/24h',f:1,hint:'Auffällig ab 8'},{u:'mg/24h',f:MG.ca,hint:'Auffällig ab ~320'}]}
+    {id:'ca', label:{de:'Kalzium im 24-Stunden-Urin',en:'Calcium in 24-hour urine'}, ev:n=>n>8?['hcalc2']:[],
+      units:[{u:'mmol/24h',f:1,hint:{de:'Auffällig ab 8',en:'Abnormal from 8'}},{u:'mg/24h',f:MG.ca,hint:{de:'Auffällig ab ~320',en:'Abnormal from ~320'}}]}
   ],
   uric:[
-    {id:'ph', label:'Urin-pH (niedrigster Tageswert)', ev:n=>n<5.8?['acid']:[],
-      units:[{u:'pH',f:1,hint:'Zu sauer unter 5,8'}]},
-    {id:'hs', label:'Harnsäure im 24-Stunden-Urin', ev:n=>n>4?['hyperur']:[],
-      units:[{u:'mmol/24h',f:1,hint:'Zu viel ab 4'},{u:'mg/24h',f:MG.hs,hint:'Zu viel ab ~670'}]}
+    {id:'ph', label:{de:'Urin-pH (niedrigster Tageswert)',en:'Urine pH (lowest daily value)'}, ev:n=>n<5.8?['acid']:[],
+      units:[{u:'pH',f:1,hint:{de:'Zu sauer unter 5,8',en:'Too acidic under 5.8'}}]},
+    {id:'hs', label:{de:'Harnsäure im 24-Stunden-Urin',en:'Uric acid in 24-hour urine'}, ev:n=>n>4?['hyperur']:[],
+      units:[{u:'mmol/24h',f:1,hint:{de:'Zu viel ab 4',en:'Too much from 4'}},{u:'mg/24h',f:MG.hs,hint:{de:'Zu viel ab ~670',en:'Too much from ~670'}}]}
   ],
   amur:[
-    {id:'ph', label:'Urin-pH', ev:n=>n>6.5?['noinfect']:[],
-      units:[{u:'pH',f:1,hint:'Hoch ab 6,5'}]},
-    {id:'hs', label:'Harnsäure im 24-Stunden-Urin', ev:n=>n>4?['hyperur']:[],
-      units:[{u:'mmol/24h',f:1,hint:'Zu viel ab 4'},{u:'mg/24h',f:MG.hs,hint:'Zu viel ab ~670'}]}
+    {id:'ph', label:{de:'Urin-pH',en:'Urine pH'}, ev:n=>n>6.5?['noinfect']:[],
+      units:[{u:'pH',f:1,hint:{de:'Hoch ab 6,5',en:'High from 6.5'}}]},
+    {id:'hs', label:{de:'Harnsäure im 24-Stunden-Urin',en:'Uric acid in 24-hour urine'}, ev:n=>n>4?['hyperur']:[],
+      units:[{u:'mmol/24h',f:1,hint:{de:'Zu viel ab 4',en:'Too much from 4'}},{u:'mg/24h',f:MG.hs,hint:{de:'Zu viel ab ~670',en:'Too much from ~670'}}]}
   ],
   cyst:[
-    {id:'zy', label:'Zystin im 24-Stunden-Urin', ev:n=>n>3?['high']:['low'],
-      units:[{u:'mmol/24h',f:1,hint:'Grenze bei 3'},{u:'mg/24h',f:MG.cyst,hint:'Grenze bei ~720'}]}
+    {id:'zy', label:{de:'Zystin im 24-Stunden-Urin',en:'Cystine in 24-hour urine'}, ev:n=>n>3?['high']:['low'],
+      units:[{u:'mmol/24h',f:1,hint:{de:'Grenze bei 3',en:'Threshold at 3'}},{u:'mg/24h',f:MG.cyst,hint:{de:'Grenze bei ~720',en:'Threshold at ~720'}}]}
   ]
 };
 
 /* Hochrisiko-Kriterien (Patienten-Sprache, nach Tab. 21) */
-const RISK_CRITERIA = [
+const RISK_CRITERIA_DE = [
   'Erste Steine schon in jungen Jahren (besonders im Kindes- oder Jugendalter)',
   'Steinerkrankungen kommen in meiner Familie vor',
   'Bei mir wurden Harnsäure- oder Infekt-Steine festgestellt',
@@ -947,6 +1237,23 @@ const RISK_CRITERIA = [
   'Angeborene Besonderheit der Harnwege (z. B. Hufeisenniere, Markschwammniere, Engstellen oder Reflux)',
   'Längere Belastung mit Schwermetallen (z. B. Blei, Cadmium)'
 ];
+const RISK_CRITERIA_EN = [
+  'First stones already at a young age (especially in childhood or adolescence)',
+  'Stone disease runs in my family',
+  'I have been found to have uric acid or infection stones',
+  'I have been found to have brushite-containing calcium phosphate stones',
+  'I have only one functioning kidney',
+  'Overactive parathyroid gland (hyperparathyroidism)',
+  'Metabolic syndrome (e.g. obesity, high blood pressure, sugar and lipid metabolism disorder together)',
+  'Calcium deposits in the kidney tissue (nephrocalcinosis)',
+  'Cystic kidneys (polycystic kidney disease)',
+  'Chronic gastrointestinal disease (e.g. Crohn\'s disease) or bowel surgery / gastric reduction',
+  'Sarcoidosis',
+  'Paraplegia or neurogenic bladder dysfunction',
+  'Known inherited metabolic disorder (e.g. cystinuria, primary hyperoxaluria, renal tubular acidosis type I)',
+  'Congenital anomaly of the urinary tract (e.g. horseshoe kidney, medullary sponge kidney, strictures or reflux)',
+  'Prolonged exposure to heavy metals (e.g. lead, cadmium)'
+];
 
 /* ============================================================
    BILDSCHIRME (Entscheidungsbaum)
@@ -958,51 +1265,85 @@ SCREENS.intro = {
   crumb:null,
   view(){
     const c=card();
+
+    /* Sprach-Umschalter (nur auf der Startseite) */
+    const langRow=el('div','lang-switch');
+    langRow.setAttribute('role','group');
+    langRow.setAttribute('aria-label', LANG==='en'?'Choose language':'Sprache wählen');
+    const mkLang=(code,flag,name)=>{
+      const b=el('button','lang-opt'+(LANG===code?' active':''));
+      b.type='button';
+      b.setAttribute('aria-pressed', LANG===code?'true':'false');
+      b.innerHTML=`<span class="lang-flag" aria-hidden="true">${flag}</span> ${name}`;
+      b.onclick=()=>{ if(LANG!==code) setLang(code); };
+      return b;
+    };
+    langRow.appendChild(mkLang('de','🇩🇪','Deutsch'));
+    langRow.appendChild(mkLang('en','🇬🇧','English'));
+    c.appendChild(langRow);
+
     const hero=el('div','hero-center');
     const em=el('img','emblem-img'); em.src=LOGO_ICON; em.alt='';
     hero.appendChild(em);
-    hero.appendChild(el('h2','q','Willkommen beim Wuppertaler Steinkompass'));
-    hero.appendChild(el('p','lead','Schön, dass Sie etwas für die Vorbeugung tun. In wenigen Schritten zeigen wir Ihnen, was bei Ihrer Steinart hilft – verständlich erklärt.'));
+    hero.appendChild(el('h2','q',L({de:'Willkommen beim Wuppertaler Steinkompass',en:'Welcome to the Wuppertaler Steinkompass'})));
+    hero.appendChild(el('p','lead',L({de:'Schön, dass Sie etwas für die Vorbeugung tun. In wenigen Schritten zeigen wir Ihnen, was bei Ihrer Steinart hilft – verständlich erklärt.',en:'Good that you are doing something for prevention. In a few steps we will show you what helps for your stone type – explained in plain language.'})));
     c.appendChild(hero);
 
     const why=el('div','note ok');
-    why.innerHTML = `
+    why.innerHTML = L({de:`
       <h4>💪 Warum sich Vorbeugung lohnt</h4>
       <p style="margin:0 0 6px">Nierensteine kommen häufig wieder: Ohne Vorbeugung erleidet <strong>bis zu jede zweite Person</strong> innerhalb einiger Jahre erneut einen Stein.</p>
-      <p style="margin:0">Die gute Nachricht: <strong>Das haben Sie zu einem großen Teil selbst in der Hand.</strong> Mit ein paar Gewohnheiten – allen voran genug trinken – lässt sich das Risiko deutlich senken. Dieser Leitfaden zeigt Ihnen, welche Schritte bei Ihnen am meisten bringen.</p>`;
+      <p style="margin:0">Die gute Nachricht: <strong>Das haben Sie zu einem großen Teil selbst in der Hand.</strong> Mit ein paar Gewohnheiten – allen voran genug trinken – lässt sich das Risiko deutlich senken. Dieser Leitfaden zeigt Ihnen, welche Schritte bei Ihnen am meisten bringen.</p>`,
+      en:`
+      <h4>💪 Why prevention is worth it</h4>
+      <p style="margin:0 0 6px">Kidney stones often come back: without prevention, <strong>up to one in two people</strong> has another stone within a few years.</p>
+      <p style="margin:0">The good news: <strong>much of this is in your own hands.</strong> With a few habits – above all drinking enough – the risk can be clearly reduced. This guide shows you which steps help you most.</p>`});
     c.appendChild(why);
 
     const note=el('div','note water');
-    note.innerHTML = `
+    note.innerHTML = L({de:`
       <h4>Kurz vorab – bitte einmal lesen</h4>
       <ul>
         <li>Dieser Leitfaden <strong>ersetzt kein Arztgespräch</strong>. Er gibt Ihnen eine Orientierung und erklärt Empfehlungen in einfacher Sprache.</li>
         <li>Alle Vorschläge sind <strong>allgemeine Informationen</strong> – Ihre persönliche Situation kann anders sein.</li>
         <li><strong>Medikamente nur nach Rücksprache</strong> mit Ihrer Ärztin oder Ihrem Arzt einnehmen. Das gilt auch für frei verkäufliche Mittel (z. B. Magnesium).</li>
         <li>Bei Beschwerden, Fieber oder Schmerzen wenden Sie sich bitte direkt an ärztliche Hilfe.</li>
-      </ul>`;
+      </ul>`,
+      en:`
+      <h4>Briefly up front – please read once</h4>
+      <ul>
+        <li>This guide <strong>does not replace a consultation with your doctor</strong>. It gives you orientation and explains recommendations in plain language.</li>
+        <li>All suggestions are <strong>general information</strong> – your personal situation may be different.</li>
+        <li><strong>Only take medication after consulting</strong> your doctor. This also applies to over-the-counter products (e.g. magnesium).</li>
+        <li>For symptoms, fever or pain, please seek medical help directly.</li>
+      </ul>`});
     c.appendChild(note);
 
     const src=el('div','note');
     src.style.background='var(--sky)';
     src.style.borderColor='var(--line)';
     src.style.color='var(--ink-soft)';
-    src.innerHTML = `
+    src.innerHTML = L({de:`
       <h4 style="color:var(--ink)">📚 Auf welchen Quellen beruht dieser Leitfaden?</h4>
       <p style="margin:0 0 8px">Die Empfehlungen stützen sich auf die offiziellen Leitlinien der Fachgesellschaften:</p>
       <ul style="margin:0">
-        <li>Leitlinie der Europäischen Gesellschaft für Urologie (EAU): <em>Guidelines on Urolithiasis</em>, Aktualisierung März 2026.</li>
         <li>S2k-Leitlinie der Deutschen Gesellschaft für Urologie e. V. und des Arbeitskreises Harnsteine: <em>Diagnostik, Therapie und Metaphylaxe der Urolithiasis</em> (AWMF-Registernummer 043-025), Stand 2019.</li>
-      </ul>`;
+      </ul>`,
+      en:`
+      <h4 style="color:var(--ink)">📚 What sources is this guide based on?</h4>
+      <p style="margin:0 0 8px">The recommendations are based on the official guideline of the specialist society:</p>
+      <ul style="margin:0">
+        <li>S2k guideline of the German Society of Urology (DGU) and the Urinary Stone Working Group: <em>Diagnosis, Therapy and Metaphylaxis of Urolithiasis</em> (AWMF registry number 043-025), 2019.</li>
+      </ul>`});
     c.appendChild(src);
 
     const lbl=el('label','accept');
     const cb=el('input'); cb.type='checkbox';
     lbl.appendChild(cb);
-    lbl.appendChild(el('span',null,'Ich habe verstanden, dass dieser Leitfaden eine ärztliche Beratung nicht ersetzt, sondern mir nur zur Orientierung dient, und dass ich Medikamente nur nach ärztlicher Absprache einnehme.'));
+    lbl.appendChild(el('span',null,L({de:'Ich habe verstanden, dass dieser Leitfaden eine ärztliche Beratung nicht ersetzt, sondern mir nur zur Orientierung dient, und dass ich Medikamente nur nach ärztlicher Absprache einnehme.',en:'I understand that this guide does not replace medical advice but only serves as orientation, and that I will only take medication after consulting a doctor.'})));
     c.appendChild(lbl);
 
-    const start=primaryRow(c,'Los geht’s →',()=>go('hub'),false);
+    const start=primaryRow(c,L({de:'Los geht’s →',en:'Let’s go →'}),()=>go('hub'),false);
     cb.onchange=()=>{ start.disabled=!cb.checked; };
 
   }
@@ -1013,9 +1354,9 @@ SCREENS.hub = {
   crumb:null,
   view(){
     const c=card();
-    c.appendChild(el('p','eyebrow','🧭 Einstieg'));
-    c.appendChild(el('h2','q','Was möchten Sie tun?'));
-    c.appendChild(el('p','lead','Sie können Schritt für Schritt durchgehen oder direkt zu dem springen, was Sie gerade brauchen.'));
+    c.appendChild(el('p','eyebrow',L({de:'🧭 Einstieg',en:'🧭 Start'})));
+    c.appendChild(el('h2','q',L({de:'Was möchten Sie tun?',en:'What would you like to do?'})));
+    c.appendChild(el('p','lead',L({de:'Sie können Schritt für Schritt durchgehen oder direkt zu dem springen, was Sie gerade brauchen.',en:'You can go through it step by step or jump straight to what you need right now.'})));
 
     const opts=el('div','opts'); opts.style.display='grid'; opts.style.gap='10px';
     const mk=(ic,title,sub,fn)=>{
@@ -1026,10 +1367,10 @@ SCREENS.hub = {
       o.onclick=fn;
       opts.appendChild(o);
     };
-    mk('🧭','Schritt für Schritt durchgehen','Vom Risiko über die Steinart bis zur Nachsorge – empfohlen',()=>go('risk'));
-    mk('🔬','Ich kenne meine Steinart','Direkt zur passenden Vorbeugung',()=>go('stoneKnown'));
-    mk('💧','Allgemeine Tipps','Maßnahmen, die bei allen Steinarten helfen',()=>go('plan',{}));
-    mk('🧐','Mythen-Check: Stimmt das?','Häufige Irrtümer, kurz richtiggestellt',()=>go('myths'));
+    mk('🧭',L({de:'Schritt für Schritt durchgehen',en:'Go through step by step'}),L({de:'Vom Risiko über die Steinart bis zur Nachsorge – empfohlen',en:'From risk through stone type to follow-up – recommended'}),()=>go('risk'));
+    mk('🔬',L({de:'Ich kenne meine Steinart',en:'I know my stone type'}),L({de:'Direkt zur passenden Vorbeugung',en:'Straight to the matching prevention'}),()=>go('stoneKnown'));
+    mk('💧',L({de:'Allgemeine Tipps',en:'General tips'}),L({de:'Maßnahmen, die bei allen Steinarten helfen',en:'Measures that help with all stone types'}),()=>go('plan',{}));
+    mk('🧐',L({de:'Mythen-Check: Stimmt das?',en:'Myth check: is that true?'}),L({de:'Häufige Irrtümer, kurz richtiggestellt',en:'Common misconceptions, briefly corrected'}),()=>go('myths'));
     c.appendChild(opts);
   }
 };
@@ -1039,9 +1380,9 @@ SCREENS.risk = {
   crumb:'Risiko',
   view(){
     const c=card();
-    c.appendChild(el('p','eyebrow','🩺 Risiko einschätzen'));
-    c.appendChild(el('h2','q','Trifft einer oder mehrere der folgenden Punkte auf Sie zu?'));
-    c.appendChild(el('p','lead','Mehrfachnennungen sind möglich. Diese Punkte helfen einzuschätzen, ob Sie zur Gruppe der Hochrisiko-Steinpatienten gehören. Wenn Sie unsicher sind, ist das in Ordnung – Sie können trotzdem weitermachen.'));
+    c.appendChild(el('p','eyebrow',L({de:'🩺 Risiko einschätzen',en:'🩺 Assess your risk'})));
+    c.appendChild(el('h2','q',L({de:'Trifft einer oder mehrere der folgenden Punkte auf Sie zu?',en:'Do one or more of the following apply to you?'})));
+    c.appendChild(el('p','lead',L({de:'Mehrfachnennungen sind möglich. Diese Punkte helfen einzuschätzen, ob Sie zur Gruppe der Hochrisiko-Steinpatienten gehören. Wenn Sie unsicher sind, ist das in Ordnung – Sie können trotzdem weitermachen.',en:'Multiple selections are possible. These points help estimate whether you belong to the high-risk stone patients. If you are unsure, that is fine – you can continue anyway.'})));
 
     const opts=el('div','opts');
     const chosen=new Set();
@@ -1058,15 +1399,15 @@ SCREENS.risk = {
     c.appendChild(opts);
 
     const row=el('div','row');
-    const yes=el('button','btn btn-primary','Weiter');
-    const none=el('button','btn btn-ghost','Keines trifft zu');
-    const unsure=el('button','btn btn-ghost','Ich bin unsicher');
+    const yes=el('button','btn btn-primary',L({de:'Weiter',en:'Continue'}));
+    const none=el('button','btn btn-ghost',L({de:'Keines trifft zu',en:'None applies'}));
+    const unsure=el('button','btn btn-ghost',L({de:'Ich bin unsicher',en:'I am not sure'}));
     none.onclick=()=>{ state.highRisk='nein'; go('stoneKnown'); };
     unsure.onclick=()=>{ state.highRisk='unklar'; go('stoneKnown'); };
     yes.onclick=()=>{ state.highRisk='ja'; go('riskResult'); };
     function updateBtns(){
       const has=chosen.size>0;
-      yes.textContent = has ? `Weiter (${chosen.size} ausgewählt) →` : 'Weiter';
+      yes.textContent = has ? (LANG==='en'?`Continue (${chosen.size} selected) →`:`Weiter (${chosen.size} ausgewählt) →`) : (LANG==='en'?'Continue':'Weiter');
       none.style.display = has ? 'none':'';
       unsure.style.display = has ? 'none':'';
       yes.style.display = has ? '':'none';
@@ -1083,17 +1424,20 @@ SCREENS.riskResult = {
   crumb:'Erhöhtes Risiko',
   view(){
     const c=card();
-    c.appendChild(el('p','eyebrow','🩺 Ihr Ergebnis'));
-    c.appendChild(el('h2','q','Bei Ihnen besteht möglicherweise ein erhöhtes Risiko'));
+    c.appendChild(el('p','eyebrow',L({de:'🩺 Ihr Ergebnis',en:'🩺 Your result'})));
+    c.appendChild(el('h2','q',L({de:'Bei Ihnen besteht möglicherweise ein erhöhtes Risiko',en:'You may have an increased risk'})));
 
     const note=el('div','note amber');
-    note.innerHTML=`
+    note.innerHTML=L({de:`
       <h4>Empfehlung: ärztliche Vorstellung &amp; erweiterte Untersuchung</h4>
-      <p>Weil mindestens ein Risikomerkmal auf Sie zutrifft, sind eine <strong>ärztliche Vorstellung</strong> und eine sogenannte <strong>erweiterte Stoffwechsel-Untersuchung</strong> sinnvoll.</p>`;
+      <p>Weil mindestens ein Risikomerkmal auf Sie zutrifft, sind eine <strong>ärztliche Vorstellung</strong> und eine sogenannte <strong>erweiterte Stoffwechsel-Untersuchung</strong> sinnvoll.</p>`,
+      en:`
+      <h4>Recommendation: see a doctor &amp; extended work-up</h4>
+      <p>Because at least one risk feature applies to you, a <strong>medical consultation</strong> and a so-called <strong>extended metabolic work-up</strong> are advisable.</p>`});
     c.appendChild(note);
 
     const info=el('div','note water');
-    info.innerHTML=`
+    info.innerHTML=L({de:`
       <h4>Was ist die erweiterte Stoffwechsel-Untersuchung?</h4>
       <p>Damit findet man heraus, <em>warum</em> Ihre Steine entstehen – und kann die Vorbeugung gezielt darauf abstimmen. Sie umfasst in der Regel:</p>
       <ul>
@@ -1102,11 +1446,21 @@ SCREENS.riskResult = {
         <li>ein <strong>Urin-pH-Tagesprofil</strong> (mehrere Messungen über den Tag)</li>
         <li>die <strong>Analyse eines Steins</strong>, falls vorhanden</li>
       </ul>
-      <p style="margin-top:8px">Wichtig: möglichst steinfrei sein und mind. 3 Wochen Abstand zur letzten Behandlung. Die Sammlung erfolgt zu Hause bei ganz normaler Ernährung.</p>`;
+      <p style="margin-top:8px">Wichtig: möglichst steinfrei sein und mind. 3 Wochen Abstand zur letzten Behandlung. Die Sammlung erfolgt zu Hause bei ganz normaler Ernährung.</p>`,
+      en:`
+      <h4>What is the extended metabolic work-up?</h4>
+      <p>It finds out <em>why</em> your stones form – so prevention can be tailored to that. It usually includes:</p>
+      <ul>
+        <li>a <strong>blood test</strong> (e.g. calcium, uric acid, kidney values)</li>
+        <li>collecting the urine over <strong>a full 24 hours – on two days</strong>, to measure the amounts of calcium, oxalate, uric acid, citrate and magnesium</li>
+        <li>a <strong>urine pH day profile</strong> (several measurements across the day)</li>
+        <li>the <strong>analysis of a stone</strong>, if available</li>
+      </ul>
+      <p style="margin-top:8px">Important: be as stone-free as possible and at least 3 weeks after the last treatment. The collection is done at home on a completely normal diet.</p>`});
     c.appendChild(info);
 
-    c.appendChild(el('p',null,'Sie können den Leitfaden trotzdem fortsetzen, um sich über Ihre Steinart und passende Empfehlungen zu informieren.'));
-    primaryRow(c,'Weiter zum nächsten Schritt →',()=>go('stoneKnown'));
+    c.appendChild(el('p',null,L({de:'Sie können den Leitfaden trotzdem fortsetzen, um sich über Ihre Steinart und passende Empfehlungen zu informieren.',en:'You can continue the guide anyway to learn about your stone type and matching recommendations.'})));
+    primaryRow(c,L({de:'Weiter zum nächsten Schritt →',en:'Continue to the next step →'}),()=>go('stoneKnown'));
   }
 };
 
@@ -1115,9 +1469,9 @@ SCREENS.stoneKnown = {
   crumb:'Steinart',
   view(){
     const c=card();
-    c.appendChild(el('p','eyebrow','🔬 Ihre Steinart'));
-    c.appendChild(el('h2','q','Ist bekannt, um welche Steinart es sich bei Ihnen handelt?'));
-    c.appendChild(el('p','lead','Die Steinart wird durch eine Steinanalyse im Labor bestimmt – sie steht oft in Ihrem Arztbrief oder Befund. Wählen Sie Ihre Steinart aus. Die Prozentangabe zeigt, wie häufig die jeweilige Art vorkommt.'));
+    c.appendChild(el('p','eyebrow',L({de:'🔬 Ihre Steinart',en:'🔬 Your stone type'})));
+    c.appendChild(el('h2','q',L({de:'Ist bekannt, um welche Steinart es sich bei Ihnen handelt?',en:'Is it known which stone type you have?'})));
+    c.appendChild(el('p','lead',L({de:'Die Steinart wird durch eine Steinanalyse im Labor bestimmt – sie steht oft in Ihrem Arztbrief oder Befund. Wählen Sie Ihre Steinart aus. Die Prozentangabe zeigt, wie häufig die jeweilige Art vorkommt.',en:'The stone type is determined by a laboratory stone analysis – it is often stated in your discharge letter or report. Select your stone type. The percentage shows how common each type is.'})));
 
     const opts=el('div','opts');
     STONES.forEach(s=>{
@@ -1136,7 +1490,7 @@ SCREENS.stoneKnown = {
 
     c.appendChild(el('hr','soft'));
     const row=el('div','row');
-    const no=el('button','btn btn-ghost','Meine Steinart ist nicht bekannt');
+    const no=el('button','btn btn-ghost',L({de:'Meine Steinart ist nicht bekannt',en:'My stone type is not known'}));
     no.onclick=()=>{ state.stone='rare'; go('plan',{stone:'rare',unknown:true}); };
     row.appendChild(no); row.appendChild(el('div','spacer'));
     c.appendChild(row);
@@ -1148,9 +1502,9 @@ SCREENS.caphType = {
   crumb:'Unterart',
   view(){
     const c=card();
-    c.appendChild(el('p','eyebrow','🔬 Kalziumphosphat-Stein'));
-    c.appendChild(el('h2','q','Welche Unterart wurde bei Ihnen festgestellt?'));
-    c.appendChild(el('p','lead','Kalziumphosphat-Steine gibt es in zwei Hauptformen. Welche bei Ihnen vorliegt, steht in der Regel in Ihrer Steinanalyse. Die Vorbeugung unterscheidet sich je nach Form.'));
+    c.appendChild(el('p','eyebrow',L({de:'🔬 Kalziumphosphat-Stein',en:'🔬 Calcium phosphate stone'})));
+    c.appendChild(el('h2','q',L({de:'Welche Unterart wurde bei Ihnen festgestellt?',en:'Which subtype was found in your case?'})));
+    c.appendChild(el('p','lead',L({de:'Kalziumphosphat-Steine gibt es in zwei Hauptformen. Welche bei Ihnen vorliegt, steht in der Regel in Ihrer Steinanalyse. Die Vorbeugung unterscheidet sich je nach Form.',en:'Calcium phosphate stones come in two main forms. Which one you have is usually stated in your stone analysis. Prevention differs depending on the form.'})));
 
     const opts=el('div','opts');
     const mk=(label,sub,target)=>{
@@ -1159,13 +1513,13 @@ SCREENS.caphType = {
       o.onclick=()=>{ state.stone=target; go('diag',{stone:target}); };
       opts.appendChild(o);
     };
-    mk('Karbonatapatit (auch „Dahllit")','Die häufigere Form','caph_apatite');
-    mk('Brushit (Kalziumhydrogenphosphat-Dihydrat)','Eine Hochrisiko-Form – braucht besonders konsequente Vorbeugung','caph_brushite');
+    mk(L({de:'Karbonatapatit (auch „Dahllit")',en:'Carbonate apatite (also „dahllite")'}),L({de:'Die häufigere Form',en:'The more common form'}),'caph_apatite');
+    mk(L({de:'Brushit (Kalziumhydrogenphosphat-Dihydrat)',en:'Brushite (calcium hydrogen phosphate dihydrate)'}),L({de:'Eine Hochrisiko-Form – braucht besonders konsequente Vorbeugung',en:'A high-risk form – needs particularly consistent prevention'}),'caph_brushite');
     c.appendChild(opts);
 
     c.appendChild(el('hr','soft'));
     const row=el('div','row');
-    const no=el('button','btn btn-ghost','Unterart ist nicht bekannt');
+    const no=el('button','btn btn-ghost',L({de:'Unterart ist nicht bekannt',en:'Subtype is not known'}));
     no.onclick=()=>{ state.stone='caph'; go('diag',{stone:'caph'}); };
     row.appendChild(no); row.appendChild(el('div','spacer'));
     c.appendChild(row);
@@ -1179,19 +1533,19 @@ SCREENS.diag = {
     const stone=ctx.stone;
     const t=THERAPY[stone];
     const c=card();
-    c.appendChild(el('p','eyebrow','🔬 Untersuchung · '+t.title));
-    c.appendChild(el('h2','q','Wurde bei Ihnen bereits eine erweiterte Stoffwechsel-Untersuchung gemacht?'));
-    c.appendChild(el('p','lead','Damit sind die Blut- und 24-Stunden-Urin-Untersuchungen gemeint, die zeigen, warum Ihre Steine entstehen.'));
+    c.appendChild(el('p','eyebrow',(LANG==='en'?'🔬 Work-up · ':'🔬 Untersuchung · ')+t.title));
+    c.appendChild(el('h2','q',L({de:'Wurde bei Ihnen bereits eine erweiterte Stoffwechsel-Untersuchung gemacht?',en:'Have you already had an extended metabolic work-up?'})));
+    c.appendChild(el('p','lead',L({de:'Damit sind die Blut- und 24-Stunden-Urin-Untersuchungen gemeint, die zeigen, warum Ihre Steine entstehen.',en:'This means the blood and 24-hour urine tests that show why your stones form.'})));
 
     const opts=el('div','opts');
     const oy=el('button','opt radio');
     const yesSub = (scannerAvailable() && stone!=='rare')
-      ? 'Sie können die Werte eintragen, auswählen oder Ihre Befunde fotografieren'
-      : 'Sie können die Werte eintragen oder die Auffälligkeiten auswählen';
-    oy.innerHTML='<span class="tick"></span><span class="label">Ja – ich habe Befunde<span class="sub">'+yesSub+'</span></span>';
+      ? L({de:'Sie können die Werte eintragen, auswählen oder Ihre Befunde fotografieren',en:'You can enter the values, select them, or photograph your reports'})
+      : L({de:'Sie können die Werte eintragen oder die Auffälligkeiten auswählen',en:'You can enter the values or select the abnormalities'});
+    oy.innerHTML='<span class="tick"></span><span class="label">'+L({de:'Ja – ich habe Befunde',en:'Yes – I have results'})+'<span class="sub">'+yesSub+'</span></span>';
     oy.onclick=()=>go('findings',{stone});
     const on=el('button','opt radio');
-    on.innerHTML='<span class="tick"></span><span class="label">Nein, noch nicht<span class="sub">Sie erhalten die allgemeinen Empfehlungen für Ihre Steinart</span></span>';
+    on.innerHTML='<span class="tick"></span><span class="label">'+L({de:'Nein, noch nicht',en:'No, not yet'})+'<span class="sub">'+L({de:'Sie erhalten die allgemeinen Empfehlungen für Ihre Steinart',en:'You will get the general recommendations for your stone type'})+'</span></span>';
     on.onclick=()=>go('plan',{stone, noDiag:true});
     opts.appendChild(oy); opts.appendChild(on);
     c.appendChild(opts);
@@ -1207,10 +1561,10 @@ SCREENS.findings = {
     const c=card();
     const showScanner = scannerAvailable() && stone!=='rare';
     c.appendChild(el('p','eyebrow','📋 '+t.title));
-    c.appendChild(el('h2','q','Was war bei Ihnen auffällig?'));
+    c.appendChild(el('h2','q',L({de:'Was war bei Ihnen auffällig?',en:'What was abnormal in your case?'})));
     c.appendChild(el('p','lead', showScanner
-      ? 'Es gibt drei Wege – nutzen Sie den, der für Sie am einfachsten ist: Befunde <strong>fotografieren</strong>, Werte <strong>selbst eintippen</strong> oder Auffälligkeiten <strong>von Hand auswählen</strong>. Mehrfachauswahl möglich.'
-      : 'Tragen Sie Ihre Werte <strong>selbst ein</strong> oder wählen Sie die Auffälligkeiten <strong>von Hand aus</strong>. Mehrfachauswahl möglich.'));
+      ? L({de:'Es gibt drei Wege – nutzen Sie den, der für Sie am einfachsten ist: Befunde <strong>fotografieren</strong>, Werte <strong>selbst eintippen</strong> oder Auffälligkeiten <strong>von Hand auswählen</strong>. Mehrfachauswahl möglich.',en:'There are three ways – use whichever is easiest for you: <strong>photograph</strong> your reports, <strong>type in</strong> the values yourself, or <strong>select</strong> abnormalities by hand. Multiple selections possible.'})
+      : L({de:'Tragen Sie Ihre Werte <strong>selbst ein</strong> oder wählen Sie die Auffälligkeiten <strong>von Hand aus</strong>. Mehrfachauswahl möglich.',en:'Enter your values <strong>yourself</strong> or select the abnormalities <strong>by hand</strong>. Multiple selections possible.'})));
 
     const chosen=new Set();
 
@@ -1231,7 +1585,7 @@ SCREENS.findings = {
     }
 
     if(t.findings){
-      c.appendChild(el('p',null,'<strong class="key">Auffälligkeiten von Hand auswählen:</strong>'));
+      c.appendChild(el('p',null,'<strong class="key">'+L({de:'Auffälligkeiten von Hand auswählen:',en:'Select abnormalities by hand:'})+'</strong>'));
       const opts=el('div','opts');
       t.findings.forEach(f=>{
         const o=el('button','opt');
@@ -1248,8 +1602,8 @@ SCREENS.findings = {
     }
 
     const row=el('div','row');
-    const next=el('button','btn btn-primary','Empfehlungen anzeigen →');
-    const skip=el('button','btn btn-ghost','Keine Auffälligkeiten / überspringen');
+    const next=el('button','btn btn-primary',L({de:'Empfehlungen anzeigen →',en:'Show recommendations →'}));
+    const skip=el('button','btn btn-ghost',L({de:'Keine Auffälligkeiten / überspringen',en:'No abnormalities / skip'}));
     next.onclick=()=>go('plan',{stone, findings:[...chosen]});
     skip.onclick=()=>go('plan',{stone, findings:[]});
     function update(){
@@ -1265,7 +1619,7 @@ SCREENS.findings = {
 /* ---------- 4. Ergebnis: steinspezifische Empfehlungen ---------- */
 /* ---------- 4. Ihr Plan: Steinart + Allgemein + Nachsorge (eine Seite) ---------- */
 function planStoneContent(c, ctx, t){
-  c.appendChild(el('p','plan-stone','Ihre Steinart: '+gloss(t.title)));
+  c.appendChild(el('p','plan-stone',L({de:'Ihre Steinart: ',en:'Your stone type: '})+gloss(t.title)));
   if(t.intro) c.appendChild(el('p','lead',gloss(t.intro)));
   if(t.preNote){
     const pn=el('div','note water');
@@ -1274,7 +1628,7 @@ function planStoneContent(c, ctx, t){
   }
   if(ctx.unknown){
     const n=el('div','note water');
-    n.innerHTML='<h4>Steinart noch nicht bekannt</h4><p>Ohne Steinanalyse lassen sich keine gezielten Empfehlungen geben. Lassen Sie – wenn möglich – einen Stein analysieren. In der Zwischenzeit gelten für Sie die <strong>allgemeinen Maßnahmen</strong> im nächsten Abschnitt.</p>';
+    n.innerHTML=L({de:'<h4>Steinart noch nicht bekannt</h4><p>Ohne Steinanalyse lassen sich keine gezielten Empfehlungen geben. Lassen Sie – wenn möglich – einen Stein analysieren. In der Zwischenzeit gelten für Sie die <strong>allgemeinen Maßnahmen</strong> im nächsten Abschnitt.</p>',en:'<h4>Stone type not yet known</h4><p>Without a stone analysis, no targeted recommendations can be given. Have a stone analysed if possible. In the meantime, the <strong>general measures</strong> in the next section apply to you.</p>'});
     c.appendChild(n);
   }
   if(t.fixed){
@@ -1287,7 +1641,7 @@ function planStoneContent(c, ctx, t){
   }
   if(t.rareNote){
     const n=el('div','note amber');
-    n.innerHTML='<h4>Bitte ärztlich abklären</h4><p>Seltene Steinarten brauchen eine individuelle Abklärung und Behandlung. Bitte besprechen Sie das Vorgehen persönlich mit Ihrer Urologin oder Ihrem Urologen. Die <strong>allgemeinen Maßnahmen</strong> im nächsten Abschnitt gelten aber auch für Sie.</p>';
+    n.innerHTML=L({de:'<h4>Bitte ärztlich abklären</h4><p>Seltene Steinarten brauchen eine individuelle Abklärung und Behandlung. Bitte besprechen Sie das Vorgehen persönlich mit Ihrer Urologin oder Ihrem Urologen. Die <strong>allgemeinen Maßnahmen</strong> im nächsten Abschnitt gelten aber auch für Sie.</p>',en:'<h4>Please clarify with a doctor</h4><p>Rare stone types need individual work-up and treatment. Please discuss the approach in person with your urologist. The <strong>general measures</strong> in the next section apply to you as well.</p>'});
     c.appendChild(n);
   }
   const chosen = ctx.findings||[];
@@ -1297,7 +1651,7 @@ function planStoneContent(c, ctx, t){
         const f=t.findings.find(x=>x.key===k);
         if(!f) return;
         const r=el('div','rec');
-        let html=`<span class="finding">Auffälligkeit</span><h4>${gloss(f.label)}</h4>`;
+        let html=`<span class="finding">${L({de:'Auffälligkeit',en:'Abnormality'})}</span><h4>${gloss(f.label)}</h4>`;
         if(f.explain) html+=`<p>${gloss(f.explain)}</p>`;
         r.innerHTML=html;
         if(f.diet && f.diet.length){
@@ -1319,17 +1673,17 @@ function planStoneContent(c, ctx, t){
       });
     } else if(ctx.noDiag){
       const n=el('div','note water');
-      n.innerHTML='<h4>Noch keine erweiterte Untersuchung</h4><p>Solange nicht bekannt ist, welche Stoffwechsel-Auffälligkeit bei Ihnen vorliegt, sind die <strong>allgemeinen Maßnahmen</strong> die wichtigste Grundlage. Eine erweiterte Untersuchung kann helfen, gezielter vorzubeugen.</p>';
+      n.innerHTML=L({de:'<h4>Noch keine erweiterte Untersuchung</h4><p>Solange nicht bekannt ist, welche Stoffwechsel-Auffälligkeit bei Ihnen vorliegt, sind die <strong>allgemeinen Maßnahmen</strong> die wichtigste Grundlage. Eine erweiterte Untersuchung kann helfen, gezielter vorzubeugen.</p>',en:'<h4>No extended work-up yet</h4><p>As long as it is not known which metabolic abnormality you have, the <strong>general measures</strong> are the most important basis. An extended work-up can help prevent stones more specifically.</p>'});
       c.appendChild(n);
     } else if(!ctx.unknown){
       const n=el('div','note ok');
-      n.innerHTML='<h4>Keine besondere Auffälligkeit ausgewählt</h4><p>Für Sie stehen die <strong>allgemeinen Maßnahmen</strong> im Vordergrund.</p>';
+      n.innerHTML=L({de:'<h4>Keine besondere Auffälligkeit ausgewählt</h4><p>Für Sie stehen die <strong>allgemeinen Maßnahmen</strong> im Vordergrund.</p>',en:'<h4>No specific abnormality selected</h4><p>For you, the <strong>general measures</strong> are the main focus.</p>'});
       c.appendChild(n);
     }
   }
 }
 function planGeneralContent(c){
-  c.appendChild(el('p','lead','Diese Empfehlungen sind die wichtigste Grundlage – ganz gleich, welche Steinart Sie haben. Das Wichtigste ist, viel zu trinken.'));
+  c.appendChild(el('p','lead',L({de:'Diese Empfehlungen sind die wichtigste Grundlage – ganz gleich, welche Steinart Sie haben. Das Wichtigste ist, viel zu trinken.',en:'These recommendations are the most important basis – no matter which stone type you have. The most important thing is to drink plenty.'})));
   GENERAL_MEASURES.forEach(b=>{
     const r=el('div','rec');
     r.innerHTML=`<h4>${b.h}</h4><ul style="margin:6px 0 0;padding-left:20px">${b.items.map(i=>`<li style="margin:4px 0">${gloss(i)}</li>`).join('')}</ul>`;
@@ -1337,12 +1691,12 @@ function planGeneralContent(c){
   });
 }
 function planFollowupContent(c){
-  c.appendChild(el('p','lead','Auch nach einer Behandlung sind regelmäßige Kontrollen wichtig, um neue oder zurückgebliebene Steine früh zu erkennen. Wie engmaschig, hängt von Ihrer Situation ab.'));
+  c.appendChild(el('p','lead',L({de:'Auch nach einer Behandlung sind regelmäßige Kontrollen wichtig, um neue oder zurückgebliebene Steinreste früh zu erkennen. Wie engmaschig kontrolliert wird, hängt von Ihrer Situation ab.',en:'Even after treatment, regular check-ups are important to detect new or residual stone fragments early. How closely you are monitored depends on your situation.'})));
   FOLLOWUP_RECS.forEach(r=>{
     const e=el('div','rec'); e.innerHTML=`<h4>${r.h}</h4><p>${gloss(r.t)}</p>`; c.appendChild(e);
   });
   const tip=el('div','note water');
-  tip.innerHTML='<h4>Gut zu wissen</h4><p>'+gloss(FOLLOWUP_TIP)+'</p>';
+  tip.innerHTML='<h4>'+L({de:'Gut zu wissen',en:'Good to know'})+'</h4><p>'+gloss(FOLLOWUP_TIP)+'</p>';
   c.appendChild(tip);
 }
 SCREENS.plan = {
@@ -1353,14 +1707,14 @@ SCREENS.plan = {
     // Auswahl für die PDF-Zusammenfassung merken
     state.stone=stone||null; state.findings=ctx.findings||[]; state.unknown=!!ctx.unknown; state.noDiag=!!ctx.noDiag;
     const c=card();
-    c.appendChild(el('p','eyebrow','✅ Ihr Plan'));
-    c.appendChild(el('h2','q','Ihr persönlicher Plan zur Vorbeugung'));
-    c.appendChild(el('p','lead','Alles auf einen Blick: gezielt für Ihre Steinart, allgemeine Maßnahmen für alle und die Nachsorge.'));
+    c.appendChild(el('p','eyebrow',L({de:'✅ Ihr Plan',en:'✅ Your plan'})));
+    c.appendChild(el('h2','q',L({de:'Ihr persönlicher Plan zur Vorbeugung',en:'Your personal prevention plan'})));
+    c.appendChild(el('p','lead',L({de:'Alles auf einen Blick: gezielt für Ihre Steinart, allgemeine Maßnahmen für alle und die Nachsorge.',en:'Everything at a glance: targeted for your stone type, general measures for everyone, and follow-up.'})));
 
     const sections=[];
-    if(t) sections.push({key:'stein',label:'Gezielt für Ihre Steinart',build:(sec)=>planStoneContent(sec,ctx,t)});
-    sections.push({key:'allg',label:'Gilt für alle Steinarten',build:planGeneralContent});
-    sections.push({key:'nach',label:'Nachsorge &amp; Kontrollen',build:planFollowupContent});
+    if(t) sections.push({key:'stein',label:L({de:'Gezielt für Ihre Steinart',en:'Targeted for your stone type'}),build:(sec)=>planStoneContent(sec,ctx,t)});
+    sections.push({key:'allg',label:L({de:'Gilt für alle Steinarten',en:'Applies to all stone types'}),build:planGeneralContent});
+    sections.push({key:'nach',label:L({de:'Nachsorge &amp; Kontrollen',en:'Follow-up &amp; check-ups'}),build:planFollowupContent});
 
     const nav=el('div','plan-nav');
     sections.forEach((s,i)=>{
@@ -1377,13 +1731,13 @@ SCREENS.plan = {
       s.build(sec);
     });
 
-    primaryRow(c,'Zum Abschluss →',()=>go('finish'));
+    primaryRow(c,L({de:'Zum Abschluss →',en:'To the summary →'}),()=>go('finish'));
   }
 };
 
 /* ---------- 5. Allgemeine Metaphylaxe (für alle) ---------- */
 /* Gemeinsame Inhalte (für Bildschirm UND PDF-Zusammenfassung) */
-const GENERAL_MEASURES=[
+const GENERAL_MEASURES_DE=[
   {h:'💧 Trinken',items:[
     '<strong>2,5–3 Liter pro Tag</strong> trinken (Ziel: 2–2,5 Liter Urin täglich)',
     'gleichmäßig über den Tag und auch abends verteilen',
@@ -1401,13 +1755,40 @@ const GENERAL_MEASURES=[
     'auf ein gesundes Körpergewicht achten',
     'Stress begrenzen']}
 ];
-const FOLLOWUP_RECS=[
-  {h:'Wenn Sie steinfrei sind',t:'Eine bildgebende Kontrolle (Röntgen und/oder Ultraschall) – meist über etwa <strong>2–5 Jahre</strong>. Bei röntgendurchlässigen Steinen wird häufiger Ultraschall genutzt.'},
-  {h:'Wenn kleine Reste (≤ 4 mm) zurückgeblieben sind',t:'Kontrolle über etwa <strong>4 Jahre</strong>, um zu sehen, ob die Reste wachsen oder abgehen.'},
-  {h:'Wenn größere Reste (> 4 mm) zurückgeblieben sind',t:'Hier wird meist eine <strong>erneute Behandlung</strong> geplant, da größere Reste selten von allein abgehen.'},
-  {h:'Für Hochrisiko-Steinpatienten',t:'Engere Begleitung. Mit konsequenter, gezielter Vorbeugung können Sie oft nach etwa <strong>3–4 Jahren ohne Fortschreiten</strong> aus der engmaschigen Kontrolle entlassen werden; ohne medikamentöse Vorbeugung wird länger (teils bis zu 10 Jahre) kontrolliert.'}
+const GENERAL_MEASURES_EN=[
+  {h:'💧 Fluids',items:[
+    'drink <strong>2.5–3 litres per day</strong> (goal: 2–2.5 litres of urine daily)',
+    'spread evenly across the day and in the evening too',
+    'ideally pH-neutral drinks (e.g. water, herbal tea)',
+    'avoid sugary soft drinks – they raise the stone risk',
+    'with heart or kidney disease: agree the fluid amount with your doctor']},
+  {h:'🥗 Diet',items:[
+    'eat a balanced, fibre-rich diet (plenty of fruit, vegetables, whole grains)',
+    'rather reduce oxalate-rich foods (e.g. spinach, rhubarb, beetroot or nuts)',
+    'normal calcium intake (1–1.2 g/day) – do <em>not</em> strongly restrict calcium',
+    'little table salt (under 6 g/day)',
+    'protein in moderation (approx. 0.8–1.0 g per kg body weight/day)']},
+  {h:'🏃 Lifestyle',items:[
+    'be physically active regularly',
+    'aim for a healthy body weight',
+    'limit stress']}
 ];
-const FOLLOWUP_TIP='Wenn Sie regelmäßig Medikamente zur Vorbeugung einnehmen, gehört zur Nachsorge auch eine Kontrolle des 24-Stunden-Sammelurins – meist nach <strong>3–6 Monaten</strong>, danach etwa <strong>jährlich</strong>. So lässt sich prüfen, ob die Behandlung wirkt.';
+const FOLLOWUP_RECS_DE=[
+  {h:'Kontrolle nach der Steinbehandlung',t:'Sind Sie nach der Behandlung beschwerdefrei, genügt in der Regel eine Ultraschalluntersuchung innerhalb der ersten <strong>drei Monate</strong>.'},
+  {h:'Genauere Abklärung bei Bedarf',t:'Gibt es Hinweise auf zurückgebliebene Steinreste oder haben Sie Beschwerden, lässt sich mit einer strahlungsarmen Computertomografie (Low-Dose-CT) zuverlässig prüfen, ob Sie steinfrei sind.'},
+  {h:'Restfragmente nach der Steinentfernung',t:'Nach einer Steinentfernung können kleine Bruchstücke (Restfragmente) zurückbleiben. Sie können Ausgangspunkt für neue Steine sein, Harnwegsinfekte begünstigen oder – wenn sie sich lösen – eine Kolik auslösen. Wie damit umgegangen wird, richtet sich nach ihrer Größe:'},
+  {h:'Kleine Restfragmente (≤ 4 mm)',t:'Verursachen sie Beschwerden, wird eine <strong>aktive Entfernung</strong> empfohlen. Sind Sie beschwerdefrei, genügt zunächst eine regelmäßige <strong>Kontrolle</strong>.'},
+  {h:'Größere Restfragmente (&gt; 4 mm)',t:'Hier wird in der Regel eine <strong>aktive Entfernung</strong> empfohlen – auch dann, wenn Sie keine Beschwerden haben.'}
+];
+const FOLLOWUP_RECS_EN=[
+  {h:'Check-up after stone treatment',t:'If you are free of symptoms after treatment, an ultrasound examination within the first <strong>three months</strong> is usually sufficient.'},
+  {h:'More detailed work-up if needed',t:'If there are signs of residual stone fragments or you have symptoms, a low-radiation computed tomography (low-dose CT) can reliably check whether you are stone-free.'},
+  {h:'Residual fragments after stone removal',t:'After stone removal, small fragments (residual fragments) can remain. They can be a starting point for new stones, favour urinary infections or – if they dislodge – trigger a colic. How they are handled depends on their size:'},
+  {h:'Small residual fragments (≤ 4 mm)',t:'If they cause symptoms, <strong>active removal</strong> is recommended. If you are free of symptoms, a regular <strong>check-up</strong> is sufficient at first.'},
+  {h:'Larger residual fragments (&gt; 4 mm)',t:'Here <strong>active removal</strong> is usually recommended – even if you have no symptoms.'}
+];
+const FOLLOWUP_TIP_DE='Restfragmente gehen nicht immer von selbst ab. Je nach Steinart und Größe benötigt ein Teil der Betroffenen innerhalb einiger Jahre eine erneute Behandlung – regelmäßige Kontrollen erkennen das rechtzeitig.';
+const FOLLOWUP_TIP_EN='Residual fragments do not always pass on their own. Depending on stone type and size, some people need another treatment within a few years – regular check-ups detect this in good time.';
 
 /* ---------- Mythen-Check ("Stimmt das?") ---------- */
 SCREENS.myths = {
@@ -1415,16 +1796,16 @@ SCREENS.myths = {
   view(){
     glossReset();
     const c=card();
-    c.appendChild(el('p','eyebrow','🧐 Stimmt das?'));
-    c.appendChild(el('h2','q','Mythen rund um Nierensteine'));
-    c.appendChild(el('p','lead','Rund um Steine kursieren viele Halbwahrheiten. Hier die häufigsten – kurz richtiggestellt.'));
+    c.appendChild(el('p','eyebrow',L({de:'🧐 Stimmt das?',en:'🧐 Is that true?'})));
+    c.appendChild(el('h2','q',L({de:'Mythen rund um Nierensteine',en:'Myths about kidney stones'})));
+    c.appendChild(el('p','lead',L({de:'Rund um Steine kursieren viele Halbwahrheiten. Hier die häufigsten – kurz richtiggestellt.',en:'Many half-truths circulate about stones. Here are the most common ones – briefly corrected.'})));
     MYTHS.forEach(m=>{
       const r=el('div','rec');
-      r.innerHTML=`<span class="finding">Mythos</span><h4>${m.q}</h4><p>${gloss(m.a)}</p>`;
+      r.innerHTML=`<span class="finding">${L({de:'Mythos',en:'Myth'})}</span><h4>${m.q}</h4><p>${gloss(m.a)}</p>`;
       c.appendChild(r);
     });
     const row=el('div','row');
-    const ok=el('button','btn btn-primary','Verstanden →'); ok.onclick=()=>back();
+    const ok=el('button','btn btn-primary',L({de:'Verstanden →',en:'Got it →'})); ok.onclick=()=>back();
     row.appendChild(el('div','spacer')); row.appendChild(ok);
     c.appendChild(row);
   }
@@ -1435,16 +1816,16 @@ SCREENS.about = {
   crumb:null,
   view(){
     const c=card();
-    c.appendChild(el('p','eyebrow','ℹ️ Informationen'));
-    c.appendChild(el('h2','q','Informationen'));
-    c.appendChild(el('p','lead','Der Wuppertaler Steinkompass ist eine kostenlose Informations-Anwendung zur Rezidivprophylaxe und Metaphylaxe von Harnsteinen – also zur Vorbeugung erneuter Steine. Die Empfehlungen orientieren sich an der S2k-Leitlinie der DGU und der EAU-Leitlinie 2026.'));
+    c.appendChild(el('p','eyebrow',L({de:'ℹ️ Informationen',en:'ℹ️ Information'})));
+    c.appendChild(el('h2','q',L({de:'Informationen',en:'Information'})));
+    c.appendChild(el('p','lead',L({de:'Der Wuppertaler Steinkompass ist eine kostenlose Informations-Anwendung zur Rezidivprophylaxe und Metaphylaxe von Harnsteinen – also zur Vorbeugung erneuter Steine. Die Empfehlungen orientieren sich an der S2k-Leitlinie der DGU (AWMF 043-025).',en:'The Wuppertaler Steinkompass is a free information application for the recurrence prevention and metaphylaxis of urinary stones – that is, preventing new stones. The recommendations are based on the S2k guideline of the German Society of Urology (DGU, AWMF 043-025).'})));
 
     const hint=el('div','rec');
-    hint.innerHTML='<h4>Wichtiger Hinweis</h4><p>Diese App ersetzt kein ärztliches Gespräch. Sie speichert keine Daten und funktioniert vollständig offline. Medikamente bitte nur nach ärztlicher Absprache einnehmen.</p>';
+    hint.innerHTML=L({de:'<h4>Wichtiger Hinweis</h4><p>Diese App ersetzt kein ärztliches Gespräch. Sie speichert keine Daten und funktioniert vollständig offline. Medikamente bitte nur nach ärztlicher Absprache einnehmen.</p>',en:'<h4>Important note</h4><p>This app does not replace a consultation with your doctor. It stores no data and works fully offline. Please only take medication after consulting a doctor.</p>'});
     c.appendChild(hint);
 
     const imp=el('div','note water');
-    imp.innerHTML='<h4>Konzept &amp; Entwicklung</h4>'+
+    imp.innerHTML='<h4>'+L({de:'Konzept &amp; Entwicklung',en:'Concept &amp; development'})+'</h4>'+
       '<p style="margin:0;line-height:1.65">'+
       '<strong>Dr. med. Maximilian Dürbeck</strong><br>'+
       'Fellow of the European Board of Urology (FEBU)<br>'+
@@ -1454,10 +1835,10 @@ SCREENS.about = {
       '</p>';
     c.appendChild(imp);
 
-    c.appendChild(el('p','fine','© 2026 · Version 1.0'));
+    c.appendChild(el('p','fine','© 2026 · Version 2.0'));
 
     const row=el('div','row');
-    const ok=el('button','btn btn-primary','Zurück'); ok.onclick=()=>back();
+    const ok=el('button','btn btn-primary',L({de:'Zurück',en:'Back'})); ok.onclick=()=>back();
     row.appendChild(el('div','spacer')); row.appendChild(ok);
     c.appendChild(row);
   }
@@ -1468,47 +1849,56 @@ SCREENS.finish = {
   crumb:'Abschluss',
   view(){
     const c=card();
-    c.appendChild(el('p','eyebrow','🎉 Zum Schluss'));
-    c.appendChild(el('h2','q','Das Wichtigste in Kürze'));
+    c.appendChild(el('p','eyebrow',L({de:'🎉 Zum Schluss',en:'🎉 In closing'})));
+    c.appendChild(el('h2','q',L({de:'Das Wichtigste in Kürze',en:'The key points in brief'})));
 
     const n=el('div','note amber');
-    n.innerHTML=`
+    n.innerHTML=L({de:`
       <h4>Bitte denken Sie daran</h4>
       <ul>
         <li>Alle hier gezeigten Punkte sind <strong>Vorschläge zur Orientierung</strong> – keine persönliche ärztliche Empfehlung.</li>
         <li>Bitte stellen Sie sich trotz dieser Hinweise <strong>ärztlich vor</strong> und besprechen Sie Ihre Situation.</li>
         <li><strong>Medikamente nehmen Sie nur nach ärztlicher Absprache</strong> ein – das gilt auch für frei verkäufliche Präparate.</li>
-      </ul>`;
+      </ul>`,
+      en:`
+      <h4>Please keep in mind</h4>
+      <ul>
+        <li>All points shown here are <strong>suggestions for orientation</strong> – not a personal medical recommendation.</li>
+        <li>Despite these notes, please <strong>see a doctor</strong> and discuss your situation.</li>
+        <li><strong>Only take medication after consulting a doctor</strong> – this also applies to over-the-counter products.</li>
+      </ul>`});
     c.appendChild(n);
 
     const ok=el('div','note ok');
-    ok.innerHTML='<h4>Sie haben es geschafft 👍</h4><p>Mit den richtigen Gewohnheiten – allen voran viel Trinken – lässt sich das Risiko für neue Steine spürbar senken. Bleiben Sie dran.</p>';
+    ok.innerHTML=L({de:'<h4>Sie haben es geschafft 👍</h4><p>Mit den richtigen Gewohnheiten – allen voran viel Trinken – lässt sich das Risiko für neue Steine spürbar senken. Bleiben Sie dran.</p>',en:'<h4>You made it 👍</h4><p>With the right habits – above all drinking plenty – the risk of new stones can be noticeably reduced. Keep it up.</p>'});
     c.appendChild(ok);
 
     /* Persönlicher Plan zur Steinvorbeugung (optional ausfüllbar, nur für den Ausdruck) */
     const plan=el('div','note water');
-    plan.innerHTML='<h4>📄 Ihr persönlicher Plan zur Steinvorbeugung</h4>'+
-      '<p style="margin:0 0 10px;font-size:.92rem">Sie können Ihren Plan als PDF speichern oder ausdrucken und zum nächsten Arztbesuch mitnehmen. Name und Datum sind freiwillig und werden <strong>nicht gespeichert</strong> – sie erscheinen nur auf dem Ausdruck.</p>';
+    plan.innerHTML=L({de:'<h4>📄 Ihr persönlicher Plan zur Steinvorbeugung</h4>'+
+      '<p style="margin:0 0 10px;font-size:.92rem">Sie können Ihren Plan als PDF speichern oder ausdrucken und zum nächsten Arztbesuch mitnehmen. Name und Datum sind freiwillig und werden <strong>nicht gespeichert</strong> – sie erscheinen nur auf dem Ausdruck.</p>',
+      en:'<h4>📄 Your personal stone-prevention plan</h4>'+
+      '<p style="margin:0 0 10px;font-size:.92rem">You can save or print your plan as a PDF and take it to your next appointment with your doctor. Name and date are optional and are <strong>not stored</strong> – they only appear on the printout.</p>'});
     const f1=el('div','field');
-    const l1=el('label'); l1.textContent='Name (freiwillig)'; f1.appendChild(l1);
-    const i1=el('input'); i1.type='text'; i1.id='planName'; i1.placeholder='z. B. Vorname Nachname'; i1.setAttribute('aria-label','Name (freiwillig)');
+    const l1=el('label'); l1.textContent=L({de:'Name (freiwillig)',en:'Name (optional)'}); f1.appendChild(l1);
+    const i1=el('input'); i1.type='text'; i1.id='planName'; i1.placeholder=L({de:'z. B. Vorname Nachname',en:'e.g. first and last name'}); i1.setAttribute('aria-label',L({de:'Name (freiwillig)',en:'Name (optional)'}));
     const w1=el('div','field-in'); w1.appendChild(i1); f1.appendChild(w1); plan.appendChild(f1);
     const f2=el('div','field'); f2.style.marginTop='8px';
-    const l2=el('label'); l2.textContent='Datum'; f2.appendChild(l2);
-    const i2=el('input'); i2.type='text'; i2.id='planDate'; i2.setAttribute('aria-label','Datum');
-    i2.value=new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+    const l2=el('label'); l2.textContent=L({de:'Datum',en:'Date'}); f2.appendChild(l2);
+    const i2=el('input'); i2.type='text'; i2.id='planDate'; i2.setAttribute('aria-label',L({de:'Datum',en:'Date'}));
+    i2.value=new Date().toLocaleDateString(LANG==='en'?'en-GB':'de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
     const w2=el('div','field-in'); w2.appendChild(i2); f2.appendChild(w2); plan.appendChild(f2);
     c.appendChild(plan);
 
     const row=el('div','row');
-    const again=el('button','btn btn-primary','Von vorn beginnen');
+    const again=el('button','btn btn-primary',L({de:'Von vorn beginnen',en:'Start over'}));
     again.onclick=home;
-    const print=el('button','btn btn-ghost','📄 Plan zur Steinvorbeugung als PDF speichern / drucken');
+    const print=el('button','btn btn-ghost',L({de:'📄 Plan zur Steinvorbeugung als PDF speichern / drucken',en:'📄 Save / print prevention plan as PDF'}));
     print.onclick=()=>{ buildPrintSummary(); window.print(); };
     row.appendChild(print); row.appendChild(el('div','spacer')); row.appendChild(again);
     c.appendChild(row);
 
-    c.appendChild(el('p','fine','Wuppertaler Steinkompass · Allgemeine Patienteninformation zur Steinvorbeugung · Diese App speichert keine Daten und funktioniert ohne Internet. Hochgeladene Fotos werden nur zur Auswertung verwendet und nicht gespeichert.'));
+    c.appendChild(el('p','fine',L({de:'Wuppertaler Steinkompass · Allgemeine Patienteninformation zur Steinvorbeugung · Diese App speichert keine Daten und funktioniert ohne Internet. Hochgeladene Fotos werden nur zur Auswertung verwendet und nicht gespeichert.',en:'Wuppertaler Steinkompass · General patient information on stone prevention · This app stores no data and works without internet. Uploaded photos are used only for analysis and are not stored.'})));
   }
 };
 
@@ -1520,41 +1910,43 @@ function buildPrintSummary(){
   const t=stone?THERAPY[stone]:null;
   const esc=escapeHtml;
   const d=new Date();
-  const heute=d.toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
+  const en=(LANG==='en');
+  const heute=d.toLocaleDateString(en?'en-GB':'de-DE',{day:'2-digit',month:'2-digit',year:'numeric'});
   const nameEl=document.getElementById('planName');
   const dateEl=document.getElementById('planDate');
   const name=nameEl && nameEl.value.trim() ? nameEl.value.trim() : '';
   const datum=dateEl && dateEl.value.trim() ? dateEl.value.trim() : heute;
+  const rx = en ? '℞ Only after consulting a doctor.' : '℞ Nur nach ärztlicher Absprache.';
   let h='';
 
-  h+=`<h1>Mein persönlicher Plan zur Steinvorbeugung</h1>`;
+  h+=`<h1>${en?'My personal stone-prevention plan':'Mein persönlicher Plan zur Steinvorbeugung'}</h1>`;
   h+=`<p class="ph-sub">Wuppertaler Steinkompass${name?' · '+esc(name):''} · ${esc(datum)}</p>`;
-  h+=`<div class="ph-note"><strong>Hinweis:</strong> Dieser Plan ist eine grobe Orientierung und ersetzt kein Arztgespräch. Medikamente bitte nur nach ärztlicher Absprache einnehmen.</div>`;
+  h+=`<div class="ph-note"><strong>${en?'Note:':'Hinweis:'}</strong> ${en?'This plan is a rough orientation and does not replace a consultation with your doctor. Please only take medication after consulting a doctor.':'Dieser Plan ist eine grobe Orientierung und ersetzt kein Arztgespräch. Medikamente bitte nur nach ärztlicher Absprache einnehmen.'}</div>`;
 
   // Risiko
-  h+=`<h2>Risiko-Einschätzung</h2>`;
+  h+=`<h2>${en?'Risk assessment':'Risiko-Einschätzung'}</h2>`;
   if(state.highRisk==='ja'){
-    h+=`<p>Mindestens ein Risikomerkmal trifft zu. Empfohlen: ärztliche Vorstellung und erweiterte Stoffwechsel-Untersuchung (Blutwerte, 24-Stunden-Sammelurin, Urin-pH-Profil, ggf. Steinanalyse).</p>`;
+    h+=`<p>${en?'At least one risk feature applies. Recommended: medical consultation and an extended metabolic work-up (blood values, 24-hour urine collection, urine pH profile, stone analysis if available).':'Mindestens ein Risikomerkmal trifft zu. Empfohlen: ärztliche Vorstellung und erweiterte Stoffwechsel-Untersuchung (Blutwerte, 24-Stunden-Sammelurin, Urin-pH-Profil, ggf. Steinanalyse).'}</p>`;
   }else if(state.highRisk==='nein'){
-    h+=`<p>Nach den abgefragten Kriterien wurde kein erhöhtes Risiko angegeben.</p>`;
+    h+=`<p>${en?'According to the criteria asked, no increased risk was indicated.':'Nach den abgefragten Kriterien wurde kein erhöhtes Risiko angegeben.'}</p>`;
   }else{
-    h+=`<p>Das Risiko wurde als unsicher/unklar angegeben.</p>`;
+    h+=`<p>${en?'The risk was indicated as uncertain/unclear.':'Das Risiko wurde als unsicher/unklar angegeben.'}</p>`;
   }
 
   // Steinart
-  h+=`<h2>Steinart</h2>`;
-  h+=`<p>${t?esc(t.title):'Nicht angegeben'}</p>`;
-  if(state.unknown) h+=`<p>Die genaue Steinart war nicht bekannt. Eine Steinanalyse wird empfohlen.</p>`;
+  h+=`<h2>${en?'Stone type':'Steinart'}</h2>`;
+  h+=`<p>${t?esc(t.title):(en?'Not specified':'Nicht angegeben')}</p>`;
+  if(state.unknown) h+=`<p>${en?'The exact stone type was not known. A stone analysis is recommended.':'Die genaue Steinart war nicht bekannt. Eine Steinanalyse wird empfohlen.'}</p>`;
 
   // Steinspezifische Empfehlungen
-  h+=`<h2>Empfehlungen zur Vorbeugung</h2>`;
+  h+=`<h2>${en?'Prevention recommendations':'Empfehlungen zur Vorbeugung'}</h2>`;
   if(t && t.preNote){
     h+=`<div class="ph-block"><h3>${esc(t.preNote.title)}</h3><p>${stripTags(t.preNote.body)}</p></div>`;
   }
   if(t && t.fixed){
     t.fixed.steps.forEach(s=>{
       h+=`<div class="ph-block"><h3>${esc(s.h)}</h3><p>${stripTags(s.t)}</p>`;
-      if(s.med) h+=`<p class="ph-med">℞ Nur nach ärztlicher Absprache.</p>`;
+      if(s.med) h+=`<p class="ph-med">${rx}</p>`;
       h+=`</div>`;
     });
   }
@@ -1564,41 +1956,41 @@ function buildPrintSummary(){
       const f=t.findings.find(x=>x.key===k); if(!f) return;
       h+=`<div class="ph-block"><h3>${esc(f.label)}</h3>`;
       if(f.explain) h+=`<p>${stripTags(f.explain)}</p>`;
-      if(f.diet && f.diet.length) h+=`<p>Ernährung/Lebensstil: ${f.diet.map(x=>'<span class="ph-tag">'+stripTags(x)+'</span>').join('')}</p>`;
+      if(f.diet && f.diet.length) h+=`<p>${en?'Diet/lifestyle: ':'Ernährung/Lebensstil: '}${f.diet.map(x=>'<span class="ph-tag">'+stripTags(x)+'</span>').join('')}</p>`;
       if(f.meds && f.meds.length){
-        h+=`<p>Mögliche Medikamente: ${f.meds.map(x=>'<span class="ph-tag">'+stripTags(x)+'</span>').join('')}</p>`;
-        h+=`<p class="ph-med">℞ Nur nach ärztlicher Absprache.</p>`;
+        h+=`<p>${en?'Possible medication: ':'Mögliche Medikamente: '}${f.meds.map(x=>'<span class="ph-tag">'+stripTags(x)+'</span>').join('')}</p>`;
+        h+=`<p class="ph-med">${rx}</p>`;
       }
       if(f.lab) h+=`<p>${stripTags(f.lab)}</p>`;
       h+=`</div>`;
     });
   }else if(t && t.findings && !state.unknown){
-    h+=`<p>Es wurden keine besonderen Stoffwechsel-Auffälligkeiten ausgewählt. Im Vordergrund stehen die allgemeinen Maßnahmen.</p>`;
+    h+=`<p>${en?'No specific metabolic abnormalities were selected. The general measures are the main focus.':'Es wurden keine besonderen Stoffwechsel-Auffälligkeiten ausgewählt. Im Vordergrund stehen die allgemeinen Maßnahmen.'}</p>`;
   }
   if(t && t.rareNote){
-    h+=`<p>Für seltene Steine ist eine individuelle ärztliche Abklärung nötig. Es gelten zusätzlich die allgemeinen Maßnahmen.</p>`;
+    h+=`<p>${en?'Rare stones need individual medical work-up. The general measures apply in addition.':'Für seltene Steine ist eine individuelle ärztliche Abklärung nötig. Es gelten zusätzlich die allgemeinen Maßnahmen.'}</p>`;
   }
 
   // Allgemeine Maßnahmen
-  h+=`<h2>Allgemeine Maßnahmen (für alle Steinarten)</h2>`;
+  h+=`<h2>${en?'General measures (for all stone types)':'Allgemeine Maßnahmen (für alle Steinarten)'}</h2>`;
   GENERAL_MEASURES.forEach(b=>{
     h+=`<div class="ph-block"><h3>${esc(b.h)}</h3><ul>${b.items.map(i=>'<li>'+stripTags(i)+'</li>').join('')}</ul></div>`;
   });
 
   // Nachsorge
-  h+=`<h2>Nachsorge &amp; Kontrollen</h2>`;
+  h+=`<h2>${en?'Follow-up &amp; check-ups':'Nachsorge &amp; Kontrollen'}</h2>`;
   FOLLOWUP_RECS.forEach(r=>{
     h+=`<div class="ph-block"><h3>${esc(r.h)}</h3><p>${stripTags(r.t)}</p></div>`;
   });
   h+=`<p>${stripTags(FOLLOWUP_TIP)}</p>`;
 
   // Platz für eigene Notizen / Fragen an die Ärztin / den Arzt
-  h+=`<h2>Notizen &amp; Fragen an die Ärztin / den Arzt</h2>`;
+  h+=`<h2>${en?'Notes &amp; questions for your doctor':'Notizen &amp; Fragen an die Ärztin / den Arzt'}</h2>`;
   h+=`<div class="ph-lines">`+
      Array.from({length:5}).map(()=>'<div class="ph-line"></div>').join('')+
      `</div>`;
 
-  h+=`<p class="ph-foot">Wuppertaler Steinkompass · Version 1.0 · © 2026 · Allgemeine Patienteninformation zur Steinvorbeugung. Grundlage: EAU-Leitlinie Urolithiasis (2026) und S2k-Leitlinie der DGU (AWMF 043-025, 2019). Dieser Plan ersetzt keine ärztliche Beratung.</p>`;
+  h+=`<p class="ph-foot">${en?'Wuppertaler Steinkompass · Version 2.0 · © 2026 · General patient information on stone prevention. Based on: S2k guideline of the German Society of Urology (DGU, AWMF 043-025, 2019). This plan does not replace medical advice.':'Wuppertaler Steinkompass · Version 2.0 · © 2026 · Allgemeine Patienteninformation zur Steinvorbeugung. Grundlage: S2k-Leitlinie der DGU (AWMF 043-025, 2019). Dieser Plan ersetzt keine ärztliche Beratung.'}</p>`;
 
   document.getElementById('printArea').innerHTML=h;
 }
@@ -1610,7 +2002,7 @@ function stripTags(s){ return String(s).replace(/<[^>]*>/g,''); }
    ============================================================ */
 function medFlag(){
   const e=el('div','med-flag');
-  e.textContent='Bitte nur nach ärztlicher Absprache einnehmen.';
+  e.textContent=L({de:'Bitte nur nach ärztlicher Absprache einnehmen.',en:'Please take only after consulting a doctor.'});
   return e;
 }
 
@@ -1620,29 +2012,32 @@ function buildManualEntry(parent, stone){
   if(!params || !params.length) return;
 
   const box=el('div','note water');
-  box.innerHTML='<h4>✏️ Werte selbst eintragen</h4>'+
-    '<p style="font-size:.9rem;margin:0">Tragen Sie hier die Werte aus Ihrem Befund ein – nur die, die Sie kennen. Leere Felder werden übersprungen. (Komma oder Punkt sind beide möglich.)</p>';
+  box.innerHTML=L({de:'<h4>✏️ Werte selbst eintragen</h4>'+
+    '<p style="font-size:.9rem;margin:0">Tragen Sie hier die Werte aus Ihrem Befund ein – nur die, die Sie kennen. Leere Felder werden übersprungen. (Komma oder Punkt sind beide möglich.)</p>',
+    en:'<h4>✏️ Enter values yourself</h4>'+
+    '<p style="font-size:.9rem;margin:0">Enter the values from your report here – only the ones you know. Empty fields are skipped. (Comma or point are both accepted.)</p>'});
   parent.appendChild(box);
 
   const wrap=el('div','fields');
   const fields={};
   params.forEach(p=>{
+    const plabel=L(p.label);
     const f=el('div','field');
     const lab=el('label');
-    lab.textContent=p.label+' ';
-    const hintSpan=el('span','hint'); hintSpan.textContent='· '+p.units[0].hint;
+    lab.textContent=plabel+' ';
+    const hintSpan=el('span','hint'); hintSpan.textContent='· '+L(p.units[0].hint);
     lab.appendChild(hintSpan);
     const inWrap=el('div','field-in');
     const inp=el('input');
-    inp.type='text'; inp.inputMode='decimal'; inp.placeholder='z. B. …';
-    inp.setAttribute('aria-label',p.label);
+    inp.type='text'; inp.inputMode='decimal'; inp.placeholder=L({de:'z. B. …',en:'e.g. …'});
+    inp.setAttribute('aria-label',plabel);
     inWrap.appendChild(inp);
     let sel=null;
     if(p.units.length>1){
       sel=el('select','unit-select');
       p.units.forEach((u,i)=>{ const o=el('option'); o.value=String(i); o.textContent=u.u; sel.appendChild(o); });
-      sel.setAttribute('aria-label','Einheit für '+p.label);
-      sel.onchange=()=>{ hintSpan.textContent='· '+p.units[+sel.value].hint; };
+      sel.setAttribute('aria-label',L({de:'Einheit für ',en:'Unit for '})+plabel);
+      sel.onchange=()=>{ hintSpan.textContent='· '+L(p.units[+sel.value].hint); };
       inWrap.appendChild(sel);
     }else{
       inWrap.appendChild(el('span','unit',p.units[0].u));
@@ -1657,40 +2052,42 @@ function buildManualEntry(parent, stone){
   parent.appendChild(result);
 
   const row=el('div','row'); row.style.marginTop='14px';
-  const btn=el('button','btn btn-ghost','Werte auswerten');
+  const btn=el('button','btn btn-ghost',L({de:'Werte auswerten',en:'Evaluate values'}));
   btn.onclick=()=>{
+    const en=(LANG==='en');
     const matched=new Set();
     const entered=[];
     const warnings=[];
     params.forEach(p=>{
+      const plabel=L(p.label);
       const rec=fields[p.id]; const raw=(rec.inp.value||'').trim();
       if(raw===''){ return; }
       const u=rec.unit();
       const n=num(raw);
-      if(n==null){ warnings.push(`„${raw}" bei „${p.label}" ist keine gültige Zahl.`); return; }
-      if(n<0){ warnings.push(`${p.label}: Bitte einen Wert ohne Minus eingeben.`); return; }
+      if(n==null){ warnings.push(en?`„${raw}" in „${plabel}" is not a valid number.`:`„${raw}" bei „${plabel}" ist keine gültige Zahl.`); return; }
+      if(n<0){ warnings.push(en?`${plabel}: Please enter a value without a minus sign.`:`${plabel}: Bitte einen Wert ohne Minus eingeben.`); return; }
       if(u.u==='pH'){
-        if(n<3 || n>9){ warnings.push(`${p.label}: „${raw}" – der Urin-pH liegt normalerweise zwischen etwa 4,5 und 8. Bitte prüfen (z. B. 5,8 statt 58).`); return; }
+        if(n<3 || n>9){ warnings.push(en?`${plabel}: „${raw}" – the urine pH is normally between about 4.5 and 8. Please check (e.g. 5.8 instead of 58).`:`${plabel}: „${raw}" – der Urin-pH liegt normalerweise zwischen etwa 4,5 und 8. Bitte prüfen (z. B. 5,8 statt 58).`); return; }
       } else {
         const canon=n*u.f;
         const cap = p.id==='cab' ? 5 : 60;   // Serum-Kalzium mmol/l bzw. 24h-Werte mmol
-        if(canon>cap){ warnings.push(`${p.label}: „${raw} ${u.u}" wirkt ungewöhnlich hoch. Bitte Wert und Einheit prüfen (Komma statt Punkt? richtige Einheit gewählt?).`); return; }
-        if(n===0){ warnings.push(`${p.label}: Ein Wert von 0 wirkt unplausibel. Bitte prüfen.`); return; }
+        if(canon>cap){ warnings.push(en?`${plabel}: „${raw} ${u.u}" seems unusually high. Please check the value and unit (comma instead of point? correct unit selected?).`:`${plabel}: „${raw} ${u.u}" wirkt ungewöhnlich hoch. Bitte Wert und Einheit prüfen (Komma statt Punkt? richtige Einheit gewählt?).`); return; }
+        if(n===0){ warnings.push(en?`${plabel}: A value of 0 seems implausible. Please check.`:`${plabel}: Ein Wert von 0 wirkt unplausibel. Bitte prüfen.`); return; }
       }
       const canonical=n*u.f;
-      entered.push(`${p.label}: ${raw} ${u.u==='pH'?'':u.u}`.trim());
+      entered.push(`${plabel}: ${raw} ${u.u==='pH'?'':u.u}`.trim());
       p.ev(canonical).forEach(k=>matched.add(k));
     });
 
     let warnHtml='';
     if(warnings.length){
-      warnHtml='<div class="note amber" style="margin:0 0 10px"><h4>Bitte einmal prüfen</h4>'+
+      warnHtml='<div class="note amber" style="margin:0 0 10px"><h4>'+(en?'Please double-check':'Bitte einmal prüfen')+'</h4>'+
         '<ul style="margin:6px 0 0;padding-left:18px;font-size:.9rem">'+
         warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')+'</ul></div>';
     }
     if(entered.length===0){
-      result.innerHTML=warnHtml+'<div class="note amber" style="margin:0"><h4>Keine auswertbaren Werte</h4>'+
-        '<p style="margin:0;font-size:.9rem">Bitte tragen Sie mindestens einen gültigen Wert ein oder wählen Sie die Auffälligkeiten weiter unten von Hand aus.</p></div>';
+      result.innerHTML=warnHtml+'<div class="note amber" style="margin:0"><h4>'+(en?'No usable values':'Keine auswertbaren Werte')+'</h4>'+
+        '<p style="margin:0;font-size:.9rem">'+(en?'Please enter at least one valid value or select the abnormalities below by hand.':'Bitte tragen Sie mindestens einen gültigen Wert ein oder wählen Sie die Auffälligkeiten weiter unten von Hand aus.')+'</p></div>';
       return;
     }
     const t=THERAPY[stone];
@@ -1701,16 +2098,16 @@ function buildManualEntry(parent, stone){
         if(f) marked.push(f.label);
       }
     });
-    let html=warnHtml+'<div class="rec"><span class="finding">Ihre Eingaben</span>';
+    let html=warnHtml+'<div class="rec"><span class="finding">'+(en?'Your entries':'Ihre Eingaben')+'</span>';
     html+='<ul style="margin:6px 0;padding-left:18px;font-size:.92rem">'+
       entered.map(e=>`<li>${escapeHtml(e)}</li>`).join('')+'</ul>';
     if(marked.length){
-      html+='<p style="font-size:.92rem;margin:0"><strong class="key">Daraus markiert:</strong> '+
+      html+='<p style="font-size:.92rem;margin:0"><strong class="key">'+(en?'Marked from this:':'Daraus markiert:')+'</strong> '+
         marked.map(m=>`<span class="pill lab">${escapeHtml(m)}</span>`).join(' ')+'</p>';
     }else{
-      html+='<p style="font-size:.92rem;margin:0">Die eingetragenen Werte liegen im unauffälligen Bereich. Für Sie stehen damit die allgemeinen Maßnahmen im Vordergrund.</p>';
+      html+='<p style="font-size:.92rem;margin:0">'+(en?'The entered values are within the normal range. The general measures are therefore the main focus for you.':'Die eingetragenen Werte liegen im unauffälligen Bereich. Für Sie stehen damit die allgemeinen Maßnahmen im Vordergrund.')+'</p>';
     }
-    html+='<div class="hint-note">Diese Einschätzung ist nur eine Orientierung anhand der Grenzwerte. Bitte lassen Sie Ihre Werte ärztlich prüfen.</div></div>';
+    html+='<div class="hint-note">'+(en?'This assessment is only an orientation based on the thresholds. Please have your values checked by a doctor.':'Diese Einschätzung ist nur eine Orientierung anhand der Grenzwerte. Bitte lassen Sie Ihre Werte ärztlich prüfen.')+'</div></div>';
     result.innerHTML=html;
   };
   row.appendChild(btn); row.appendChild(el('div','spacer'));
@@ -1718,25 +2115,29 @@ function buildManualEntry(parent, stone){
 }
 
 function buildScanner(parent, stone, chosen){
+  const en=(LANG==='en');
   const box=el('div','note water');
-  box.innerHTML='<h4>📷 Befunde fotografieren (automatische Auswertung)</h4>'+
-    '<p style="font-size:.9rem;margin:0 0 6px">Fotografieren Sie Ihren <strong>24-Stunden-Sammelurin-Befund, Laborbefund, die Steinanalyse oder den Arztbrief</strong>. Die App liest die Werte und schlägt passende Auffälligkeiten vor.</p>';
+  box.innerHTML=L({de:'<h4>📷 Befunde fotografieren (automatische Auswertung)</h4>'+
+    '<p style="font-size:.9rem;margin:0 0 6px">Fotografieren Sie Ihren <strong>24-Stunden-Sammelurin-Befund, Laborbefund, die Steinanalyse oder den Arztbrief</strong>. Die App liest die Werte und schlägt passende Auffälligkeiten vor.</p>',
+    en:'<h4>📷 Photograph your reports (automatic analysis)</h4>'+
+    '<p style="font-size:.9rem;margin:0 0 6px">Photograph your <strong>24-hour urine report, lab report, stone analysis or discharge letter</strong>. The app reads the values and suggests matching abnormalities.</p>'});
   parent.appendChild(box);
 
-  const disc=el('p','scan-disc',
-    '🔒 <strong>Datenschutz-Hinweis:</strong> Für die automatische Auswertung wird das Foto an einen externen Dienst (Anthropic) übertragen und dort ausschließlich zur Auswertung verarbeitet. Die App speichert keine Bilder oder Daten. Ihre Werte können Sie alternativ jederzeit von Hand eintragen. Tipp: Persönliche Angaben (z. B. Ihren Namen) können Sie vor dem Fotografieren abdecken.');
+  const disc=el('p','scan-disc', L({
+    de:'🔒 <strong>Datenschutz-Hinweis:</strong> Für die automatische Auswertung wird das Foto an einen externen Dienst (Anthropic) übertragen und dort ausschließlich zur Auswertung verarbeitet. Die App speichert keine Bilder oder Daten. Ihre Werte können Sie alternativ jederzeit von Hand eintragen. Tipp: Persönliche Angaben (z. B. Ihren Namen) können Sie vor dem Fotografieren abdecken.',
+    en:'🔒 <strong>Privacy note:</strong> For the automatic analysis the photo is transmitted to an external service (Anthropic) and processed there solely for analysis. The app stores no images or data. You can alternatively enter your values by hand at any time. Tip: you can cover personal details (e.g. your name) before taking the photo.'}));
   parent.appendChild(disc);
 
   // Aktive Einwilligung – schaltet den Foto-Upload erst nach Bestätigung frei
   const consent=el('label','accept');
   const cb=el('input'); cb.type='checkbox'; cb.id='scanConsent';
   consent.appendChild(cb);
-  consent.appendChild(el('span',null,'Ich bin damit einverstanden, dass das Foto zur automatischen Auswertung an einen externen Dienst übertragen wird.'));
+  consent.appendChild(el('span',null,L({de:'Ich bin damit einverstanden, dass das Foto zur automatischen Auswertung an einen externen Dienst übertragen wird.',en:'I agree that the photo is transmitted to an external service for automatic analysis.'})));
   parent.appendChild(consent);
 
   const drop=el('label','scanbox disabled');
   drop.setAttribute('for','scanFile');
-  drop.innerHTML='<span class="scan-icon" aria-hidden="true">📷</span><strong>Foto auswählen oder aufnehmen</strong><p>Bitte zuerst oben die Einwilligung bestätigen</p>';
+  drop.innerHTML='<span class="scan-icon" aria-hidden="true">📷</span><strong>'+L({de:'Foto auswählen oder aufnehmen',en:'Choose or take a photo'})+'</strong><p>'+L({de:'Bitte zuerst oben die Einwilligung bestätigen',en:'Please confirm the consent above first'})+'</p>';
   const input=el('input'); input.type='file'; input.id='scanFile';
   input.accept='image/*'; input.multiple=true; input.capture='environment';
   input.disabled=true;
@@ -1747,7 +2148,7 @@ function buildScanner(parent, stone, chosen){
     input.disabled=!ok;
     drop.classList.toggle('disabled', !ok);
     const hint=drop.querySelector('p');
-    if(hint) hint.textContent = ok ? 'Sie können mehrere Bilder hinzufügen' : 'Bitte zuerst oben die Einwilligung bestätigen';
+    if(hint) hint.textContent = ok ? L({de:'Sie können mehrere Bilder hinzufügen',en:'You can add several images'}) : L({de:'Bitte zuerst oben die Einwilligung bestätigen',en:'Please confirm the consent above first'});
   };
 
   const preview=el('div','preview'); parent.appendChild(preview);
@@ -1766,19 +2167,26 @@ function buildScanner(parent, stone, chosen){
   };
 
   async function runAnalysis(){
-    result.innerHTML='<div class="rec"><span class="spinner"></span>Die Befunde werden ausgewertet …</div>';
+    result.innerHTML='<div class="rec"><span class="spinner"></span>'+L({de:'Die Befunde werden ausgewertet …',en:'Analysing your reports …'})+'</div>';
     try{
       const findingsList = (THERAPY[stone].findings||[]).map(f=>`- "${f.key}": ${f.label}`).join('\n');
-      const sys = `Du bist ein medizinischer Assistent, der Laborbefunde zur Harnsteinvorbeugung auswertet. Der Steintyp des Patienten ist "${THERAPY[stone].title}". `+
-        `Analysiere die Bilder (24h-Sammelurin, Laborbefund, Steinanalyse oder Arztbrief). `+
-        `Ordne erkannte Auffälligkeiten den folgenden vordefinierten Kategorien zu:\n${findingsList}\n\n`+
-        `Antworte AUSSCHLIESSLICH mit gültigem JSON ohne Markdown, in folgendem Format:\n`+
-        `{"erkannt": true/false, "befundtyp":"kurze Bezeichnung", "werte":[{"name":"Parameter","wert":"Wert mit Einheit","bewertung":"normal/erhöht/erniedrigt"}], "kategorien":["key1","key2"], "hinweis":"ein kurzer, patientenverständlicher Satz"}\n`+
-        `"kategorien" enthält nur Schlüssel aus der obigen Liste, die zu den Befunden passen. Wenn nichts Eindeutiges erkennbar ist, setze "erkannt": false. Erfinde keine Werte.`;
+      const sys = (LANG==='en'
+        ? `You are a medical assistant that evaluates laboratory reports for urinary-stone prevention. The patient's stone type is "${THERAPY[stone].title}". `+
+          `Analyse the images (24-hour urine, lab report, stone analysis or discharge letter). The reports may be written in German or English. `+
+          `Map detected abnormalities to the following predefined categories:\n${findingsList}\n\n`+
+          `Respond ONLY with valid JSON without markdown, in the following format:\n`+
+          `{"erkannt": true/false, "befundtyp":"short label", "werte":[{"name":"parameter","wert":"value with unit","bewertung":"normal/high/low"}], "kategorien":["key1","key2"], "hinweis":"one short sentence a patient can understand"}\n`+
+          `"kategorien" contains only keys from the list above that match the findings. If nothing clear is recognisable, set "erkannt": false. Do not invent values. Write "befundtyp", "werte" and "hinweis" in English.`
+        : `Du bist ein medizinischer Assistent, der Laborbefunde zur Harnsteinvorbeugung auswertet. Der Steintyp des Patienten ist "${THERAPY[stone].title}". `+
+          `Analysiere die Bilder (24h-Sammelurin, Laborbefund, Steinanalyse oder Arztbrief). `+
+          `Ordne erkannte Auffälligkeiten den folgenden vordefinierten Kategorien zu:\n${findingsList}\n\n`+
+          `Antworte AUSSCHLIESSLICH mit gültigem JSON ohne Markdown, in folgendem Format:\n`+
+          `{"erkannt": true/false, "befundtyp":"kurze Bezeichnung", "werte":[{"name":"Parameter","wert":"Wert mit Einheit","bewertung":"normal/erhöht/erniedrigt"}], "kategorien":["key1","key2"], "hinweis":"ein kurzer, patientenverständlicher Satz"}\n`+
+          `"kategorien" enthält nur Schlüssel aus der obigen Liste, die zu den Befunden passen. Wenn nichts Eindeutiges erkennbar ist, setze "erkannt": false. Erfinde keine Werte.`);
 
       const content=[];
       images.forEach(im=>content.push({type:'image',source:{type:'base64',media_type:im.media,data:im.data}}));
-      content.push({type:'text',text:'Bitte werte diese Befunde aus und antworte nur im vorgegebenen JSON-Format.'});
+      content.push({type:'text',text:(LANG==='en'?'Please evaluate these reports and respond only in the specified JSON format.':'Bitte werte diese Befunde aus und antworte nur im vorgegebenen JSON-Format.')});
 
       const resp=await fetch(SCANNER.endpoint,{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -1796,19 +2204,20 @@ function buildScanner(parent, stone, chosen){
       showResult(parsed);
     }catch(err){
       console.error('Scanner-Auswertung fehlgeschlagen:', err);
-      result.innerHTML='<div class="note amber" style="margin:0"><h4>Auswertung nicht möglich</h4>'+
-        '<p style="margin:0;font-size:.9rem">Die automatische Auswertung hat nicht geklappt. Der Foto-Scanner braucht eine Internetverbindung. Wenn Sie diese Seite als heruntergeladene Datei nutzen, ist die automatische Auswertung nicht verfügbar – Sie können die Werte aber einfach unten von Hand eintragen oder die Auffälligkeiten auswählen.</p></div>';
+      result.innerHTML='<div class="note amber" style="margin:0"><h4>'+L({de:'Auswertung nicht möglich',en:'Analysis not possible'})+'</h4>'+
+        '<p style="margin:0;font-size:.9rem">'+L({de:'Die automatische Auswertung hat nicht geklappt. Der Foto-Scanner braucht eine Internetverbindung. Wenn Sie diese Seite als heruntergeladene Datei nutzen, ist die automatische Auswertung nicht verfügbar – Sie können die Werte aber einfach unten von Hand eintragen oder die Auffälligkeiten auswählen.',en:'The automatic analysis did not work. The photo scanner needs an internet connection. If you are using this page as a downloaded file, the automatic analysis is not available – but you can simply enter the values by hand below or select the abnormalities.'})+'</p></div>';
     }
   }
 
   function showResult(p){
+    const en=(LANG==='en');
     if(!p || !p.erkannt){
-      result.innerHTML='<div class="note water" style="margin:0"><h4>Nichts Eindeutiges erkannt</h4>'+
-        '<p style="margin:0;font-size:.9rem">Aus den Bildern ließ sich keine eindeutige Auffälligkeit ablesen. Bitte wählen Sie unten von Hand aus oder besprechen Sie die Werte ärztlich.</p></div>';
+      result.innerHTML='<div class="note water" style="margin:0"><h4>'+(en?'Nothing clear detected':'Nichts Eindeutiges erkannt')+'</h4>'+
+        '<p style="margin:0;font-size:.9rem">'+(en?'No clear abnormality could be read from the images. Please select by hand below or discuss the values with a doctor.':'Aus den Bildern ließ sich keine eindeutige Auffälligkeit ablesen. Bitte wählen Sie unten von Hand aus oder besprechen Sie die Werte ärztlich.')+'</p></div>';
       return;
     }
-    let html='<div class="rec"><span class="finding">Automatische Auswertung</span>';
-    html+=`<h4>${escapeHtml(p.befundtyp||'Befund erkannt')}</h4>`;
+    let html='<div class="rec"><span class="finding">'+(en?'Automatic analysis':'Automatische Auswertung')+'</span>';
+    html+=`<h4>${escapeHtml(p.befundtyp||(en?'Report detected':'Befund erkannt'))}</h4>`;
     if(Array.isArray(p.werte)&&p.werte.length){
       html+='<ul style="margin:6px 0;padding-left:18px;font-size:.92rem">';
       p.werte.forEach(w=>{
@@ -1820,9 +2229,9 @@ function buildScanner(parent, stone, chosen){
     if(p.hinweis) html+=`<p style="font-size:.92rem">${escapeHtml(p.hinweis)}</p>`;
     const keys=(p.kategorien||[]).filter(k=>(THERAPY[stone].findings||[]).some(f=>f.key===k));
     if(keys.length){
-      html+='<p style="font-size:.9rem;margin-top:8px"><strong class="key">Passende Auffälligkeiten wurden unten markiert.</strong></p>';
+      html+='<p style="font-size:.9rem;margin-top:8px"><strong class="key">'+(en?'Matching abnormalities were marked below.':'Passende Auffälligkeiten wurden unten markiert.')+'</strong></p>';
     }
-    html+='<div class="hint-note">Diese automatische Auswertung ist nur ein Vorschlag. Bitte lassen Sie die Werte ärztlich prüfen.</div>';
+    html+='<div class="hint-note">'+(en?'This automatic analysis is only a suggestion. Please have the values checked by a doctor.':'Diese automatische Auswertung ist nur ein Vorschlag. Bitte lassen Sie die Werte ärztlich prüfen.')+'</div>';
     html+='</div>';
     result.innerHTML=html;
     keys.forEach(k=>{ if(window.__markFinding) window.__markFinding(k); });
