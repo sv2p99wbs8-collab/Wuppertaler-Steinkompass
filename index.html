@@ -138,6 +138,14 @@
   .plan-sec-n{display:inline-flex;width:25px;height:25px;flex:0 0 25px;border-radius:50%;
     background:var(--water);color:#fff;font-size:.82rem;align-items:center;justify-content:center;}
   .plan-stone{font-weight:700;color:var(--water-deep);margin:0 0 8px;}
+  /* Restfragmente: Größen-Zeilen mit Badge in einer Karte */
+  .frag-list{margin-top:12px;}
+  .frag-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;}
+  .frag-row + .frag-row{border-top:1px solid var(--line-soft);}
+  .frag-badge{flex:0 0 auto;font-weight:800;font-size:.84rem;color:#fff;background:var(--water);
+    border-radius:999px;padding:4px 11px;white-space:nowrap;line-height:1.3;margin-top:1px;}
+  .frag-txt{flex:1;font-size:.97rem;font-weight:500;color:var(--ink-soft);}
+  .frag-txt strong{color:var(--ink);font-weight:700;}
   /* Sprach-Umschalter (nur Startseite) */
   .lang-switch{display:inline-flex;gap:4px;padding:4px;margin:0 0 18px;
     background:var(--sky);border:1.5px solid var(--line);border-radius:999px;}
@@ -522,7 +530,7 @@ function L(v){
   return v;
 }
 /* aktive, sprachabhängige Inhaltsdaten (von applyLang gesetzt) */
-let STONES, THERAPY, RISK_CRITERIA, GENERAL_MEASURES, FOLLOWUP_RECS, FOLLOWUP_TIP, MYTHS, GLOSSARY;
+let STONES, THERAPY, RISK_CRITERIA, GENERAL_MEASURES, FOLLOWUP_RECS, FRAGMENTS, FOLLOWUP_TIP, MYTHS, GLOSSARY;
 function applyLang(){
   const en = (LANG==='en');
   STONES           = en?STONES_EN:STONES_DE;
@@ -530,6 +538,7 @@ function applyLang(){
   RISK_CRITERIA    = en?RISK_CRITERIA_EN:RISK_CRITERIA_DE;
   GENERAL_MEASURES = en?GENERAL_MEASURES_EN:GENERAL_MEASURES_DE;
   FOLLOWUP_RECS    = en?FOLLOWUP_RECS_EN:FOLLOWUP_RECS_DE;
+  FRAGMENTS        = en?FRAGMENTS_EN:FRAGMENTS_DE;
   FOLLOWUP_TIP     = en?FOLLOWUP_TIP_EN:FOLLOWUP_TIP_DE;
   MYTHS            = en?MYTHS_EN:MYTHS_DE;
   GLOSSARY         = en?GLOSSARY_EN:GLOSSARY_DE;
@@ -1695,6 +1704,14 @@ function planFollowupContent(c){
   FOLLOWUP_RECS.forEach(r=>{
     const e=el('div','rec'); e.innerHTML=`<h4>${r.h}</h4><p>${gloss(r.t)}</p>`; c.appendChild(e);
   });
+  // Restfragmente: eine zusammenhängende Karte mit Größen-Badges
+  const fr=FRAGMENTS;
+  const fc=el('div','rec');
+  let fh=`<h4>${fr.title}</h4><p>${gloss(fr.intro)}</p>`;
+  fh+='<div class="frag-list">'+fr.sizes.map(s=>
+    `<div class="frag-row"><span class="frag-badge">${s.badge}</span><span class="frag-txt">${gloss(s.t)}</span></div>`).join('')+'</div>';
+  fc.innerHTML=fh;
+  c.appendChild(fc);
   const tip=el('div','note water');
   tip.innerHTML='<h4>'+L({de:'Gut zu wissen',en:'Good to know'})+'</h4><p>'+gloss(FOLLOWUP_TIP)+'</p>';
   c.appendChild(tip);
@@ -1775,18 +1792,28 @@ const GENERAL_MEASURES_EN=[
 ];
 const FOLLOWUP_RECS_DE=[
   {h:'Kontrolle nach der Steinbehandlung',t:'Sind Sie nach der Behandlung beschwerdefrei, genügt in der Regel eine Ultraschalluntersuchung innerhalb der ersten <strong>drei Monate</strong>.'},
-  {h:'Genauere Abklärung bei Bedarf',t:'Gibt es Hinweise auf zurückgebliebene Steinreste oder haben Sie Beschwerden, lässt sich mit einer strahlungsarmen Computertomografie (Low-Dose-CT) zuverlässig prüfen, ob Sie steinfrei sind.'},
-  {h:'Restfragmente nach der Steinentfernung',t:'Nach einer Steinentfernung können kleine Bruchstücke (Restfragmente) zurückbleiben. Sie können Ausgangspunkt für neue Steine sein, Harnwegsinfekte begünstigen oder – wenn sie sich lösen – eine Kolik auslösen. Wie damit umgegangen wird, richtet sich nach ihrer Größe:'},
-  {h:'Kleine Restfragmente (≤ 4 mm)',t:'Verursachen sie Beschwerden, wird eine <strong>aktive Entfernung</strong> empfohlen. Sind Sie beschwerdefrei, genügt zunächst eine regelmäßige <strong>Kontrolle</strong>.'},
-  {h:'Größere Restfragmente (&gt; 4 mm)',t:'Hier wird in der Regel eine <strong>aktive Entfernung</strong> empfohlen – auch dann, wenn Sie keine Beschwerden haben.'}
+  {h:'Genauere Abklärung bei Bedarf',t:'Gibt es Hinweise auf zurückgebliebene Steinreste oder haben Sie Beschwerden, lässt sich mit einer strahlungsarmen Computertomografie (Low-Dose-CT) zuverlässig prüfen, ob Sie steinfrei sind.'}
 ];
 const FOLLOWUP_RECS_EN=[
   {h:'Check-up after stone treatment',t:'If you are free of symptoms after treatment, an ultrasound examination within the first <strong>three months</strong> is usually sufficient.'},
-  {h:'More detailed work-up if needed',t:'If there are signs of residual stone fragments or you have symptoms, a low-radiation computed tomography (low-dose CT) can reliably check whether you are stone-free.'},
-  {h:'Residual fragments after stone removal',t:'After stone removal, small fragments (residual fragments) can remain. They can be a starting point for new stones, favour urinary infections or – if they dislodge – trigger a colic. How they are handled depends on their size:'},
-  {h:'Small residual fragments (≤ 4 mm)',t:'If they cause symptoms, <strong>active removal</strong> is recommended. If you are free of symptoms, a regular <strong>check-up</strong> is sufficient at first.'},
-  {h:'Larger residual fragments (&gt; 4 mm)',t:'Here <strong>active removal</strong> is usually recommended – even if you have no symptoms.'}
+  {h:'More detailed work-up if needed',t:'If there are signs of residual stone fragments or you have symptoms, a low-radiation computed tomography (low-dose CT) can reliably check whether you are stone-free.'}
 ];
+const FRAGMENTS_DE={
+  title:'Restfragmente nach der Steinentfernung',
+  intro:'Nach einer Steinentfernung können kleine Bruchstücke (Restfragmente) zurückbleiben. Sie können Ausgangspunkt für neue Steine sein, Harnwegsinfekte begünstigen oder – wenn sie sich lösen – eine Kolik auslösen. Wie damit umgegangen wird, richtet sich nach ihrer Größe.',
+  sizes:[
+    {badge:'≤ 4 mm',t:'Mit Beschwerden: <strong>aktive Entfernung</strong>. Ohne Beschwerden: regelmäßige <strong>Kontrolle</strong>.'},
+    {badge:'> 4 mm',t:'Meist <strong>aktive Entfernung</strong> – auch dann, wenn Sie keine Beschwerden haben.'}
+  ]
+};
+const FRAGMENTS_EN={
+  title:'Residual fragments after stone removal',
+  intro:'After stone removal, small fragments (residual fragments) can remain. They can be a starting point for new stones, favour urinary infections or – if they dislodge – trigger a colic. How they are handled depends on their size.',
+  sizes:[
+    {badge:'≤ 4 mm',t:'With symptoms: <strong>active removal</strong>. Without symptoms: a regular <strong>check-up</strong>.'},
+    {badge:'> 4 mm',t:'Usually <strong>active removal</strong> – even if you have no symptoms.'}
+  ]
+};
 const FOLLOWUP_TIP_DE='Restfragmente gehen nicht immer von selbst ab. Je nach Steinart und Größe benötigt ein Teil der Betroffenen innerhalb einiger Jahre eine erneute Behandlung – regelmäßige Kontrollen erkennen das rechtzeitig.';
 const FOLLOWUP_TIP_EN='Residual fragments do not always pass on their own. Depending on stone type and size, some people need another treatment within a few years – regular check-ups detect this in good time.';
 
@@ -1982,6 +2009,9 @@ function buildPrintSummary(){
   FOLLOWUP_RECS.forEach(r=>{
     h+=`<div class="ph-block"><h3>${esc(r.h)}</h3><p>${stripTags(r.t)}</p></div>`;
   });
+  h+=`<div class="ph-block"><h3>${esc(FRAGMENTS.title)}</h3><p>${stripTags(FRAGMENTS.intro)}</p>`;
+  FRAGMENTS.sizes.forEach(s=>{ h+=`<p><strong>${esc(s.badge)}</strong> – ${stripTags(s.t)}</p>`; });
+  h+=`</div>`;
   h+=`<p>${stripTags(FOLLOWUP_TIP)}</p>`;
 
   // Platz für eigene Notizen / Fragen an die Ärztin / den Arzt
