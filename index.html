@@ -1848,8 +1848,13 @@ SCREENS.about = {
     c.appendChild(el('p','lead',L({de:'Der Wuppertaler Steinkompass ist eine kostenlose Informations-Anwendung zur Rezidivprophylaxe und Metaphylaxe von Harnsteinen – also zur Vorbeugung erneuter Steine. Die Empfehlungen orientieren sich an der S2k-Leitlinie der DGU (AWMF 043-025).',en:'The Wuppertaler Steinkompass is a free information application for the recurrence prevention and metaphylaxis of urinary stones – that is, preventing new stones. The recommendations are based on the S2k guideline of the German Society of Urology (DGU, AWMF 043-025).'})));
 
     const hint=el('div','rec');
-    hint.innerHTML=L({de:'<h4>Wichtiger Hinweis</h4><p>Diese App ersetzt kein ärztliches Gespräch. Sie speichert keine Daten und funktioniert vollständig offline. Medikamente bitte nur nach ärztlicher Absprache einnehmen.</p>',en:'<h4>Important note</h4><p>This app does not replace a consultation with your doctor. It stores no data and works fully offline. Please only take medication after consulting a doctor.</p>'});
+    hint.innerHTML=L({de:'<h4>Wichtiger Hinweis</h4><p>Diese App ersetzt kein ärztliches Gespräch. Sie speichert selbst keine Eingaben und funktioniert vollständig offline. Medikamente bitte nur nach ärztlicher Absprache einnehmen.</p>',en:'<h4>Important note</h4><p>This app does not replace a consultation with your doctor. It stores none of your entries and works fully offline. Please only take medication after consulting a doctor.</p>'});
     c.appendChild(hint);
+
+    const privacy=el('div','note');
+    privacy.style.background='var(--sky)'; privacy.style.borderColor='var(--line)'; privacy.style.color='var(--ink-soft)';
+    privacy.innerHTML=L({de:'<h4 style="color:var(--ink)">Datenschutz</h4><p style="margin:0">Diese App speichert selbst keine Eingaben. Zur Reichweitenmessung werden anonyme Seitenaufrufe über Cloudflare Web Analytics erfasst – cookiefrei und ohne persönliches Nutzerprofil. Für die optionale Foto-Auswertung wird ein Bild nur zur Auswertung an einen externen Dienst übertragen und nicht gespeichert.</p>',en:'<h4 style="color:var(--ink)">Privacy</h4><p style="margin:0">This app stores none of your entries. For reach measurement, anonymous page views are collected via Cloudflare Web Analytics – cookie-free and without a personal user profile. For the optional photo analysis, an image is transmitted to an external service solely for analysis and is not stored.</p>'});
+    c.appendChild(privacy);
 
     const imp=el('div','note water');
     imp.innerHTML='<h4>'+L({de:'Konzept &amp; Entwicklung',en:'Concept &amp; development'})+'</h4>'+
@@ -1925,7 +1930,7 @@ SCREENS.finish = {
     row.appendChild(print); row.appendChild(el('div','spacer')); row.appendChild(again);
     c.appendChild(row);
 
-    c.appendChild(el('p','fine',L({de:'Wuppertaler Steinkompass · Allgemeine Patienteninformation zur Steinvorbeugung · Diese App speichert keine Daten und funktioniert ohne Internet. Hochgeladene Fotos werden nur zur Auswertung verwendet und nicht gespeichert.',en:'Wuppertaler Steinkompass · General patient information on stone prevention · This app stores no data and works without internet. Uploaded photos are used only for analysis and are not stored.'})));
+    c.appendChild(el('p','fine',L({de:'Wuppertaler Steinkompass · Allgemeine Patienteninformation zur Steinvorbeugung · Diese App speichert selbst keine Eingaben; zur Reichweitenmessung werden anonyme Seitenaufrufe erfasst (cookiefrei). Hochgeladene Fotos werden nur zur Auswertung verwendet und nicht gespeichert.',en:'Wuppertaler Steinkompass · General patient information on stone prevention · This app stores none of your entries; anonymous page views are collected for reach measurement (cookie-free). Uploaded photos are used only for analysis and are not stored.'})));
   }
 };
 
@@ -2154,8 +2159,8 @@ function buildScanner(parent, stone, chosen){
   parent.appendChild(box);
 
   const disc=el('p','scan-disc', L({
-    de:'🔒 <strong>Datenschutz-Hinweis:</strong> Für die automatische Auswertung wird das Foto an einen externen Dienst (Anthropic) übertragen und dort ausschließlich zur Auswertung verarbeitet. Die App speichert keine Bilder oder Daten. Ihre Werte können Sie alternativ jederzeit von Hand eintragen. Tipp: Persönliche Angaben (z. B. Ihren Namen) können Sie vor dem Fotografieren abdecken.',
-    en:'🔒 <strong>Privacy note:</strong> For the automatic analysis the photo is transmitted to an external service (Anthropic) and processed there solely for analysis. The app stores no images or data. You can alternatively enter your values by hand at any time. Tip: you can cover personal details (e.g. your name) before taking the photo.'}));
+    de:'🔒 <strong>Datenschutz-Hinweis:</strong> Für die automatische Auswertung wird das Foto an einen externen Dienst (Anthropic) übertragen und dort ausschließlich zur Auswertung verarbeitet. Die App speichert keine Bilder. Ihre Werte können Sie alternativ jederzeit von Hand eintragen. Tipp: Persönliche Angaben (z. B. Ihren Namen) können Sie vor dem Fotografieren abdecken.',
+    en:'🔒 <strong>Privacy note:</strong> For the automatic analysis the photo is transmitted to an external service (Anthropic) and processed there solely for analysis. The app stores no images. You can alternatively enter your values by hand at any time. Tip: you can cover personal details (e.g. your name) before taking the photo.'}));
   parent.appendChild(disc);
 
   // Aktive Einwilligung – schaltet den Foto-Upload erst nach Bestätigung frei
@@ -2327,5 +2332,8 @@ crumbs.addEventListener('click', e=>{
 home();
 
 </script>
+<!-- Cloudflare Web Analytics (cookiefrei, anonyme Reichweitenmessung) -->
+<script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "ebf1e3e373d14eeab7af382ad7566465"}'></script>
+<!-- End Cloudflare Web Analytics -->
 </body>
 </html>
