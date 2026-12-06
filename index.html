@@ -1800,7 +1800,7 @@ const FOLLOWUP_RECS_EN=[
 ];
 const FRAGMENTS_DE={
   title:'Restfragmente nach der Steinentfernung',
-  intro:'Nach einer Steinentfernung können kleine Bruchstücke (Restfragmente) zurückbleiben. Sie können Ausgangspunkt für neue Steine sein, Harnwegsinfekte begünstigen oder – wenn sie sich lösen – eine Kolik auslösen. Wie damit umgegangen wird, richtet sich nach ihrer Größe.',
+  intro:'Nach einer Steinentfernung können kleine Bruchstücke (Restfragmente) zurückbleiben. Sie können Ausgangspunkt für neue Steine sein, Harnwegsinfekte begünstigen oder – wenn sie sich lösen – eine Kolik auslösen. Wie damit umgegangen wird, richtet sich nach ihrer Größe:',
   sizes:[
     {badge:'≤ 4 mm',t:'Mit Beschwerden: <strong>aktive Entfernung</strong>. Ohne Beschwerden: regelmäßige <strong>Kontrolle</strong>.'},
     {badge:'> 4 mm',t:'Meist <strong>aktive Entfernung</strong> – auch dann, wenn Sie keine Beschwerden haben.'}
@@ -1808,7 +1808,7 @@ const FRAGMENTS_DE={
 };
 const FRAGMENTS_EN={
   title:'Residual fragments after stone removal',
-  intro:'After stone removal, small fragments (residual fragments) can remain. They can be a starting point for new stones, favour urinary infections or – if they dislodge – trigger a colic. How they are handled depends on their size.',
+  intro:'After stone removal, small fragments (residual fragments) can remain. They can be a starting point for new stones, favour urinary infections or – if they dislodge – trigger a colic. How they are handled depends on their size:',
   sizes:[
     {badge:'≤ 4 mm',t:'With symptoms: <strong>active removal</strong>. Without symptoms: a regular <strong>check-up</strong>.'},
     {badge:'> 4 mm',t:'Usually <strong>active removal</strong> – even if you have no symptoms.'}
@@ -1853,7 +1853,7 @@ SCREENS.about = {
 
     const privacy=el('div','note');
     privacy.style.background='var(--sky)'; privacy.style.borderColor='var(--line)'; privacy.style.color='var(--ink-soft)';
-    privacy.innerHTML=L({de:'<h4 style="color:var(--ink)">Datenschutz</h4><p style="margin:0">Diese App speichert selbst keine Eingaben. Zur Reichweitenmessung werden anonyme Seitenaufrufe über Cloudflare Web Analytics erfasst – cookiefrei und ohne persönliches Nutzerprofil. Für die optionale Foto-Auswertung wird ein Bild nur zur Auswertung an einen externen Dienst übertragen und nicht gespeichert.</p>',en:'<h4 style="color:var(--ink)">Privacy</h4><p style="margin:0">This app stores none of your entries. For reach measurement, anonymous page views are collected via Cloudflare Web Analytics – cookie-free and without a personal user profile. For the optional photo analysis, an image is transmitted to an external service solely for analysis and is not stored.</p>'});
+    privacy.innerHTML=L({de:'<h4 style="color:var(--ink)">Datenschutz</h4><p style="margin:0">Ihre Eingaben werden in der App nicht gespeichert. Um zu sehen, wie oft sie genutzt wird, werden anonyme Seitenaufrufe über Cloudflare Web Analytics erfasst – cookiefrei und ohne persönliches Nutzerprofil. Wenn Sie die optionale Foto-Auswertung nutzen, wird das Bild dafür an einen externen Dienst übertragen, jedoch nicht gespeichert.</p>',en:'<h4 style="color:var(--ink)">Privacy</h4><p style="margin:0">Your entries are not stored in the app. To see how often it is used, anonymous page views are collected via Cloudflare Web Analytics – cookie-free and without a personal user profile. If you use the optional photo analysis, the image is transmitted to an external service for that purpose, but is not stored.</p>'});
     c.appendChild(privacy);
 
     const imp=el('div','note water');
