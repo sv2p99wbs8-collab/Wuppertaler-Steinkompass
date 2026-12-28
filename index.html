@@ -1848,12 +1848,12 @@ SCREENS.about = {
     c.appendChild(el('p','lead',L({de:'Der Wuppertaler Steinkompass ist eine kostenlose Informations-Anwendung zur Rezidivprophylaxe und Metaphylaxe von Harnsteinen – also zur Vorbeugung erneuter Steine. Die Empfehlungen orientieren sich an der S2k-Leitlinie der DGU (AWMF 043-025).',en:'The Wuppertaler Steinkompass is a free information application for the recurrence prevention and metaphylaxis of urinary stones – that is, preventing new stones. The recommendations are based on the S2k guideline of the German Society of Urology (DGU, AWMF 043-025).'})));
 
     const hint=el('div','rec');
-    hint.innerHTML=L({de:'<h4>Wichtiger Hinweis</h4><p>Diese App ersetzt kein ärztliches Gespräch. Sie speichert selbst keine Eingaben und funktioniert vollständig offline. Medikamente bitte nur nach ärztlicher Absprache einnehmen.</p>',en:'<h4>Important note</h4><p>This app does not replace a consultation with your doctor. It stores none of your entries and works fully offline. Please only take medication after consulting a doctor.</p>'});
+    hint.innerHTML=L({de:'<h4>Wichtiger Hinweis</h4><p>Diese App ersetzt kein ärztliches Gespräch. Sie speichert selbst keine Eingaben. Bis auf die optionale Foto-Auswertung funktioniert sie nach dem Laden auch offline. Medikamente bitte nur nach ärztlicher Absprache einnehmen.</p>',en:'<h4>Important note</h4><p>This app does not replace a consultation with your doctor. It stores none of your entries itself. Apart from the optional photo analysis, it also works offline once loaded. Please only take medication after consulting a doctor.</p>'});
     c.appendChild(hint);
 
     const privacy=el('div','note');
     privacy.style.background='var(--sky)'; privacy.style.borderColor='var(--line)'; privacy.style.color='var(--ink-soft)';
-    privacy.innerHTML=L({de:'<h4 style="color:var(--ink)">Datenschutz</h4><p style="margin:0">Ihre Eingaben werden in der App nicht gespeichert. Um zu sehen, wie oft sie genutzt wird, werden anonyme Seitenaufrufe über Cloudflare Web Analytics erfasst – cookiefrei und ohne persönliches Nutzerprofil. Wenn Sie die optionale Foto-Auswertung nutzen, wird das Bild dafür an einen externen Dienst übertragen, jedoch nicht gespeichert.</p>',en:'<h4 style="color:var(--ink)">Privacy</h4><p style="margin:0">Your entries are not stored in the app. To see how often it is used, anonymous page views are collected via Cloudflare Web Analytics – cookie-free and without a personal user profile. If you use the optional photo analysis, the image is transmitted to an external service for that purpose, but is not stored.</p>'});
+    privacy.innerHTML=L({de:'<h4 style="color:var(--ink)">Datenschutz</h4><p style="margin:0">Ihre Eingaben werden in der App nicht gespeichert. Um zu sehen, wie oft sie genutzt wird, werden anonyme Seitenaufrufe über Cloudflare Web Analytics erfasst – cookiefrei und ohne persönliches Nutzerprofil. Bei der optionalen Foto-Auswertung wird Ihr Bild an den Dienst Anthropic übertragen und kann dabei in den USA verarbeitet und gespeichert werden. Es wird dort in der Regel innerhalb von 30 Tagen gelöscht, in Ausnahmefällen später. Die App selbst speichert das Bild nicht. Bitte decken Sie Name, Geburtsdatum und Adresse vorher ab.</p>',en:'<h4 style="color:var(--ink)">Privacy</h4><p style="margin:0">Your entries are not stored in the app. To see how often it is used, anonymous page views are collected via Cloudflare Web Analytics – cookie-free and without a personal user profile. If you use the optional photo analysis, your image is transmitted to the service Anthropic and may be processed and stored in the USA. It is usually deleted there within 30 days, in exceptional cases later. The app itself does not store the image. Please cover your name, date of birth and address beforehand.</p>'});
     c.appendChild(privacy);
 
     const imp=el('div','note water');
@@ -1930,7 +1930,7 @@ SCREENS.finish = {
     row.appendChild(print); row.appendChild(el('div','spacer')); row.appendChild(again);
     c.appendChild(row);
 
-    c.appendChild(el('p','fine',L({de:'Wuppertaler Steinkompass · Allgemeine Patienteninformation zur Steinvorbeugung · Diese App speichert selbst keine Eingaben; zur Reichweitenmessung werden anonyme Seitenaufrufe erfasst (cookiefrei). Hochgeladene Fotos werden nur zur Auswertung verwendet und nicht gespeichert.',en:'Wuppertaler Steinkompass · General patient information on stone prevention · This app stores none of your entries; anonymous page views are collected for reach measurement (cookie-free). Uploaded photos are used only for analysis and are not stored.'})));
+    c.appendChild(el('p','fine',L({de:'Wuppertaler Steinkompass · Allgemeine Patienteninformation zur Steinvorbeugung · Diese App speichert selbst keine Eingaben; zur Reichweitenmessung werden anonyme Seitenaufrufe erfasst (cookiefrei). Bei der optionalen Foto-Auswertung wird Ihr Bild an den Dienst Anthropic übertragen und kann dabei in den USA verarbeitet und gespeichert werden. Es wird dort in der Regel innerhalb von 30 Tagen gelöscht, in Ausnahmefällen später. Die App selbst speichert das Bild nicht. Bitte decken Sie Name, Geburtsdatum und Adresse vorher ab.',en:'Wuppertaler Steinkompass · General patient information on stone prevention · This app stores none of your entries; anonymous page views are collected for reach measurement (cookie-free). If you use the optional photo analysis, your image is transmitted to the service Anthropic and may be processed and stored in the USA. It is usually deleted there within 30 days, in exceptional cases later. The app itself does not store the image. Please cover your name, date of birth and address beforehand.'})));
   }
 };
 
@@ -2159,15 +2159,15 @@ function buildScanner(parent, stone, chosen){
   parent.appendChild(box);
 
   const disc=el('p','scan-disc', L({
-    de:'🔒 <strong>Datenschutz-Hinweis:</strong> Für die automatische Auswertung wird das Foto an einen externen Dienst (Anthropic) übertragen und dort ausschließlich zur Auswertung verarbeitet. Die App speichert keine Bilder. Ihre Werte können Sie alternativ jederzeit von Hand eintragen. Tipp: Persönliche Angaben (z. B. Ihren Namen) können Sie vor dem Fotografieren abdecken.',
-    en:'🔒 <strong>Privacy note:</strong> For the automatic analysis the photo is transmitted to an external service (Anthropic) and processed there solely for analysis. The app stores no images. You can alternatively enter your values by hand at any time. Tip: you can cover personal details (e.g. your name) before taking the photo.'}));
+    de:'🔒 <strong>Datenschutz-Hinweis:</strong> Bei der optionalen Foto-Auswertung wird Ihr Bild an den Dienst Anthropic übertragen und kann dabei in den USA verarbeitet und gespeichert werden. Es wird dort in der Regel innerhalb von 30 Tagen gelöscht, in Ausnahmefällen später. Die App selbst speichert das Bild nicht. Bitte decken Sie Name, Geburtsdatum und Adresse vorher ab. Ihre Werte können Sie alternativ jederzeit von Hand eintragen.',
+    en:'🔒 <strong>Privacy note:</strong> If you use the optional photo analysis, your image is transmitted to the service Anthropic and may be processed and stored in the USA. It is usually deleted there within 30 days, in exceptional cases later. The app itself does not store the image. Please cover your name, date of birth and address beforehand. You can alternatively enter your values by hand at any time.'}));
   parent.appendChild(disc);
 
   // Aktive Einwilligung – schaltet den Foto-Upload erst nach Bestätigung frei
   const consent=el('label','accept');
   const cb=el('input'); cb.type='checkbox'; cb.id='scanConsent';
   consent.appendChild(cb);
-  consent.appendChild(el('span',null,L({de:'Ich bin damit einverstanden, dass das Foto zur automatischen Auswertung an einen externen Dienst übertragen wird.',en:'I agree that the photo is transmitted to an external service for automatic analysis.'})));
+  consent.appendChild(el('span',null,L({de:'Ich willige ein, dass mein Foto mit Gesundheitsdaten zur automatischen Auswertung an Anthropic übertragen und in den USA verarbeitet und gespeichert werden kann.',en:'I consent to my photo containing health data being transmitted to Anthropic for automatic analysis and to it possibly being processed and stored in the USA.'})));
   parent.appendChild(consent);
 
   const drop=el('label','scanbox disabled');
