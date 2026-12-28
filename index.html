@@ -253,6 +253,7 @@
   .note.water h4{color:var(--water-deep);}
   .note.ok{background:var(--ok-wash);border-color:var(--ok-line);color:#235e41;}
   .note.ok h4{color:var(--ok);}
+  .field.from-scan input{border-color:var(--amber-line);background:var(--amber-wash);}
   .note ul{margin:9px 0 0;padding-left:21px;}
   .note li{margin:6px 0;}
 
@@ -558,10 +559,25 @@ function setLang(l){ if(l!=='de'&&l!=='en') return; LANG=l; try{localStorage.set
    GLOSSAR – Fachbegriffe mit antippbarer Ein-Satz-Erklärung
    ============================================================ */
 const GLOSSARY_DE = [
+  // k: gleiche Erklärung für mehrere Schreibweisen (erscheint nur einmal pro Seite)
+  {t:'24-Stunden-Sammelurin', k:'u24', d:'Urin, der einen ganzen Tag und eine Nacht lang vollständig gesammelt wird.'},
+  {t:'24-Stunden-Urin', k:'u24', d:'Urin, der einen ganzen Tag und eine Nacht lang vollständig gesammelt wird.'},
+  {t:'Steinanalyse', d:'Laboruntersuchung, die zeigt, woraus Ihr Stein besteht.'},
+  {t:'Tagesprofil', d:'Der Urin-pH wird mehrmals über den Tag gemessen und notiert.'},
+  {t:'mmol', d:'Maßeinheit für Stoffmengen. Sie steht im Befund neben dem Wert.'},
+  {t:'Kolik', d:'Starke, wellenförmige Schmerzen, wenn ein Stein den Harnleiter blockiert.'},
+  {t:'Febuxostat', d:'Ein Medikament, das die Harnsäure senkt.'},
+  {t:'Sarkoidose', d:'Entzündliche Erkrankung, die meist die Lunge betrifft und den Kalziumspiegel erhöhen kann.'},
+  {t:'neurogene Blasenstörung', d:'Die Blase entleert sich nicht richtig, weil Nerven geschädigt sind.'},
+  {t:'primäre Hyperoxalurie', d:'Seltene erbliche Krankheit, bei der der Körper zu viel Oxalat bildet.'},
+  {t:'Markschwammniere', d:'Angeborene Veränderung der Niere mit kleinen Hohlräumen, in denen sich Steine bilden können.'},
+  {t:'Hufeisenniere', d:'Beide Nieren sind von Geburt an miteinander verwachsen.'},
+  {t:'Reflux', d:'Urin fließt aus der Blase zurück Richtung Niere.'},
   {t:'Kalziumhydrogenphosphat-Dihydrat', d:'Chemischer Name für Brushit, eine Unterform der Kalziumphosphat-Steine.'},
   {t:'renal-tubuläre Azidose', d:'Eine Störung, bei der die Niere den Urin nicht richtig ansäuern kann – der Urin bleibt zu basisch.'},
   {t:'Hyperparathyreoidismus', d:'Eine Überfunktion der Nebenschilddrüsen, die den Kalziumspiegel im Blut erhöht.'},
-  {t:'Hydrochlorothiazid', d:'Ein entwässerndes Medikament (Thiazid), das die Kalziummenge im Urin senkt.'},
+  {t:'Chlortalidon', d:'Ein entwässerndes, Thiazid-ähnliches Medikament, das die Kalziummenge im Urin senkt.'},
+  {t:'Indapamid', d:'Ein entwässerndes, Thiazid-ähnliches Medikament, das die Kalziummenge im Urin senkt.'},
   {t:'Natriumbikarbonat', d:'„Natron" – hebt den Urin-pH an, macht den Urin also weniger sauer.'},
   {t:'Karbonatapatit', d:'Die häufigere Unterform der Kalziumphosphat-Steine (auch „Dahllit").'},
   {t:'Antibiogramm', d:'Labortest, der zeigt, welches Antibiotikum gegen die gefundenen Bakterien wirkt.'},
@@ -583,10 +599,23 @@ const GLOSSARY_DE = [
   {t:'RTA', d:'Abkürzung für renal-tubuläre Azidose – eine Übersäuerungsstörung der Niere.'}
 ];
 const GLOSSARY_EN = [
+  {t:'24-hour urine', k:'u24', d:'Urine that is collected completely for one whole day and night.'},
+  {t:'stone analysis', d:'A lab test that shows what your stone is made of.'},
+  {t:'day profile', d:'The urine pH is measured and noted several times over the day.'},
+  {t:'mmol', d:'A unit for amounts of a substance. It is shown next to the value in your report.'},
+  {t:'colic', d:'Strong pain that comes in waves when a stone blocks the ureter.'},
+  {t:'febuxostat', d:'A medication that lowers uric acid.'},
+  {t:'sarcoidosis', d:'An inflammatory disease that mostly affects the lungs and can raise the calcium level.'},
+  {t:'neurogenic bladder dysfunction', d:'The bladder does not empty properly because nerves are damaged.'},
+  {t:'primary hyperoxaluria', d:'A rare inherited disease in which the body makes too much oxalate.'},
+  {t:'medullary sponge kidney', d:'A kidney change present from birth, with small cavities in which stones can form.'},
+  {t:'horseshoe kidney', d:'Both kidneys have been joined together since birth.'},
+  {t:'reflux', d:'Urine flows back from the bladder towards the kidney.'},
   {t:'calcium hydrogen phosphate dihydrate', d:'The chemical name for brushite, a subtype of calcium phosphate stones.'},
   {t:'renal tubular acidosis', d:'A disorder in which the kidney cannot acidify the urine properly – the urine stays too alkaline.'},
   {t:'hyperparathyroidism', d:'An overactive parathyroid gland that raises the calcium level in the blood.'},
-  {t:'hydrochlorothiazide', d:'A diuretic medication (thiazide) that lowers the amount of calcium in the urine.'},
+  {t:'chlortalidone', d:'A thiazide-like diuretic medication that lowers the amount of calcium in the urine.'},
+  {t:'indapamide', d:'A thiazide-like diuretic medication that lowers the amount of calcium in the urine.'},
   {t:'sodium bicarbonate', d:'„Baking soda" – raises the urine pH, making the urine less acidic.'},
   {t:'carbonate apatite', d:'The more common subtype of calcium phosphate stones (also called „dahllite").'},
   {t:'antibiogram', d:'A lab test showing which antibiotic works against the bacteria found.'},
@@ -625,7 +654,7 @@ function _glossText(text, used){
   while(guard++<50){
     let best=null;
     for(const g of GLOSSARY){
-      if(used.has(g.t)) continue;
+      if(used.has(g.k||g.t)) continue;
       const re=new RegExp('(^|[^0-9A-Za-zÄÖÜäöüß])('+escReg(g.t)+')(?![0-9A-Za-zÄÖÜäöüß])','i');
       const m=re.exec(rest);
       if(m){ const idx=m.index+m[1].length; if(best===null||idx<best.idx) best={g,idx}; }
@@ -634,11 +663,26 @@ function _glossText(text, used){
     const matched=rest.substr(best.idx,best.g.t.length);
     out+=rest.slice(0,best.idx)+
       '<span class="gloss" tabindex="0" role="button" aria-label="'+(LANG==='en'?'Definition: ':'Erklärung: ')+escapeHtml(best.g.t)+'" data-def="'+escapeHtml(best.g.d)+'">'+
-      matched+'<sup class="gi">i</sup></span>';
-    used.add(best.g.t);
+      matched+'<sup class="gi" aria-hidden="true">i</sup></span>';
+    used.add(best.g.k||best.g.t);
     rest=rest.slice(best.idx+best.g.t.length);
   }
   return out;
+}
+
+/* Infokästen auch außerhalb des Plans: Fachwörter im fertigen Text auszeichnen */
+function glossDom(root){
+  const used=new Set();
+  const skip='h2,.eyebrow,.btn,select,input,textarea,.gloss,.plan-nav,.spinner';
+  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+  const nodes=[]; while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(n=>{
+    if(!n.nodeValue.trim() || !n.parentElement || n.parentElement.closest(skip)) return;
+    const before=used.size, html=_glossText(escapeHtml(n.nodeValue),used);
+    if(used.size===before) return;
+    const s=document.createElement('span'); s.innerHTML=html;
+    n.replaceWith(...s.childNodes);
+  });
 }
 
 /* ============================================================
@@ -646,31 +690,31 @@ function _glossText(text, used){
    ============================================================ */
 const MYTHS_DE=[
   {q:'„Bei Nierensteinen muss ich Kalzium meiden."',
-   a:'Das ist ein verbreiteter Irrtum. Eine <strong>normale Kalziumzufuhr</strong> (etwa 1–1,2 g pro Tag) schützt sogar vor den häufigsten Kalziumoxalat-Steinen, weil Kalzium das Oxalat schon im Darm bindet. Stark kalziumarme Kost kann das Steinrisiko eher erhöhen.'},
+   a:'Das ist ein Irrtum. <strong>Normal viel Kalzium</strong> (etwa 1–1,2 g pro Tag) schützt sogar vor den häufigsten Steinen (Kalziumoxalat). Denn Kalzium bindet das Oxalat schon im Darm. Wer sehr wenig Kalzium isst, kann eher Steine bekommen.'},
   {q:'„Viel trinken ist eher Nebensache."',
-   a:'Im Gegenteil – eine ausreichende Trinkmenge ist die <strong>wirksamste und einfachste</strong> Einzelmaßnahme. Ziel sind etwa 2–2,5 Liter Urin pro Tag, gleichmäßig über den Tag verteilt.'},
+   a:'Im Gegenteil: Genug trinken ist die <strong>wichtigste Grundlage</strong> der Vorbeugung. Ziel sind etwa 2–2,5 Liter Urin pro Tag. Verteilen Sie das Trinken über den Tag.'},
   {q:'„Bier hilft, Steine auszuspülen."',
-   a:'Ein Mythos. Hilfreich ist Flüssigkeit allgemein – am besten Wasser oder harnneutrale Getränke. Alkohol entwässert eher und ist zur Vorbeugung nicht geeignet.'},
+   a:'Das ist ein Mythos. Gut ist viel Flüssigkeit, am besten Wasser oder ungesüßter Kräutertee. Alkohol entwässert eher und eignet sich nicht zur Vorbeugung.'},
   {q:'„Ohne Beschwerden ist alles in Ordnung."',
-   a:'Nicht unbedingt. Steine können lange unbemerkt wachsen. Deshalb sind Vorbeugung und vereinbarte Kontrollen auch dann sinnvoll, wenn Sie gerade keine Beschwerden haben.'},
+   a:'Nicht unbedingt. Steine können lange wachsen, ohne dass Sie es merken. Deshalb sind Vorbeugung und Kontrollen auch ohne Beschwerden sinnvoll.'},
   {q:'„Nahrungsergänzungsmittel können nicht schaden."',
-   a:'Vorsicht: Hochdosiertes Vitamin C kann die Oxalat-Bildung steigern, und Kalzium- oder Vitamin-D-Präparate sollten nur nach Absprache eingenommen werden. Besprechen Sie auch frei verkäufliche Mittel mit Ihrer Ärztin oder Ihrem Arzt.'},
+   a:'Vorsicht: Durch Vitamin C in hoher Dosis kann mehr Oxalat entstehen. Kalzium oder Vitamin D sollten Sie nur nach Absprache nehmen. Fragen Sie auch bei frei verkäuflichen Mitteln Ihre Ärztin oder Ihren Arzt.'},
   {q:'„Einmal Stein – dagegen kann man ohnehin nichts machen."',
-   a:'Falsch. Gerade hier lässt sich viel bewirken: Mit gezielter Vorbeugung sinkt das Risiko für neue Steine deutlich.'}
+   a:'Falsch. Sie können selbst etwas tun: Gezielte Vorbeugung kann das Risiko für neue Steine senken.'}
 ];
 const MYTHS_EN=[
   {q:'„With kidney stones I have to avoid calcium."',
-   a:'This is a common misconception. A <strong>normal calcium intake</strong> (about 1–1.2 g per day) actually protects against the most common calcium oxalate stones, because calcium binds oxalate already in the gut. A strongly calcium-restricted diet tends to increase stone risk.'},
+   a:'This is a mistake. A <strong>normal amount of calcium</strong> (about 1–1.2 g per day) even protects against the most common stones (calcium oxalate). Calcium binds the oxalate in the gut. People who eat very little calcium may be more likely to get stones.'},
   {q:'„Drinking a lot is not that important."',
-   a:'On the contrary – an adequate fluid intake is the <strong>most effective and simplest</strong> single measure. The goal is about 2–2.5 litres of urine per day, spread evenly across the day.'},
+   a:'On the contrary: drinking enough is the <strong>most important basis</strong> of prevention. The goal is about 2–2.5 litres of urine per day. Spread your drinking across the day.'},
   {q:'„Beer helps flush out stones."',
-   a:'A myth. What helps is fluid in general – ideally water or pH-neutral drinks. Alcohol tends to dehydrate and is not suitable for prevention.'},
+   a:'This is a myth. Plenty of fluid is good, ideally water or unsweetened herbal tea. Alcohol tends to dehydrate and is not suitable for prevention.'},
   {q:'„No symptoms means everything is fine."',
-   a:'Not necessarily. Stones can grow unnoticed for a long time. That is why prevention and agreed check-ups make sense even when you currently have no symptoms.'},
+   a:'Not necessarily. Stones can grow for a long time without you noticing. That is why prevention and check-ups make sense even without symptoms.'},
   {q:'„Dietary supplements can not do any harm."',
-   a:'Caution: high-dose vitamin C can increase oxalate formation, and calcium or vitamin D supplements should only be taken after consultation. Discuss over-the-counter products with your doctor as well.'},
+   a:'Caution: high doses of vitamin C can lead to more oxalate. Only take calcium or vitamin D after asking your doctor. Please also ask about over-the-counter products.'},
   {q:'„Once you have a stone, there is nothing you can do anyway."',
-   a:'Wrong. This is exactly where you can achieve a lot: targeted prevention clearly lowers the risk of new stones.'}
+   a:'Wrong. You can do something yourself: targeted prevention can lower the risk of new stones.'}
 ];
 
 /* Schritt-Zuordnung für die Fortschrittsanzeige (6 sichtbare Schritte) */
@@ -679,6 +723,7 @@ const STEPS = {
   risk:{n:1,label:{de:'Ihr Risiko',en:'Your risk'}}, riskResult:{n:1,label:{de:'Ihr Risiko',en:'Your risk'}},
   stoneKnown:{n:2,label:{de:'Steinart',en:'Stone type'}}, caphType:{n:2,label:{de:'Steinart',en:'Stone type'}},
   diag:{n:3,label:{de:'Ihre Befunde',en:'Your results'}}, findings:{n:3,label:{de:'Ihre Befunde',en:'Your results'}},
+  safety:{n:3,label:{de:'Kurze Rückfrage',en:'Quick check'}},
   plan:{n:4,label:{de:'Ihr Plan',en:'Your plan'}},
   finish:{n:4,label:{de:'Geschafft',en:'Done'},done:true}
 };
@@ -722,6 +767,7 @@ function render(){
   }
 
   fn.view(top.ctx);
+  if(top.id!=='plan') glossDom(screen);   // der Plan zeichnet seine Texte selbst aus
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -785,189 +831,189 @@ const THERAPY_DE = {
   caox: {
     title:'Kalziumoxalat-Steine',
     heading:'Vorbeugung bei Kalziumoxalat-Steinen',
-    intro:'Bei diesen Steinen ist die wichtigste Grundlage immer die allgemeine Vorbeugung (siehe Abschnitt „Gilt für alle Steinarten"). Zusätzlich richtet sich die gezielte Vorbeugung danach, was in Ihrer Stoffwechsel-Untersuchung auffällig war.',
+    intro:'Am wichtigsten ist die allgemeine Vorbeugung. Sie steht im Abschnitt „Gilt für alle Steinarten". Dazu kommen Tipps, die zu Ihren auffälligen Werten passen.',
     findings:[
       {key:'hcalc1',label:'Zu viel Kalzium im Urin (leicht erhöht, 5–8 mmol/Tag)',
         diet:['Kochsalz reduzieren (< 6 g/Tag)','Eiweiß moderat halten'],
         meds:['Alkalizitrat 9–12 g/Tag','oder Natriumbikarbonat'],
-        explain:'Über den Urin geht mehr Kalzium verloren als üblich. Alkalizitrat kann helfen, die Kristallbildung zu bremsen.'},
+        explain:'Sie verlieren über den Urin mehr Kalzium als üblich. Alkalizitrat kann bremsen, dass sich Kristalle bilden.'},
       {key:'hcalc2',label:'Deutlich zu viel Kalzium im Urin (über 8 mmol/Tag)',
         diet:['Kochsalz reduzieren (< 6 g/Tag)'],
-        meds:['Hydrochlorothiazid 25–50 mg/Tag'],
-        explain:'Bei stark erhöhter Kalziumausscheidung kann ein entwässerndes Mittel (Thiazid) die Kalziummenge im Urin senken.'},
+        meds:['Fragen Sie Ihre Ärztin oder Ihren Arzt, ob ein Thiazid-ähnliches Mittel (z. B. Chlortalidon oder Indapamid) für Sie infrage kommt.'],
+        explain:'Sie verlieren über den Urin sehr viel Kalzium. Ein entwässerndes Mittel (Thiazid) kann die Menge senken.'},
       {key:'hypocit',label:'Zu wenig Zitrat im Urin (unter 1,7 mmol/Tag)',
         diet:['Zitrusfrüchte / Zitronensaft können unterstützen'],
         meds:['Alkalizitrat 9–12 g/Tag (Ziel Urin-pH unter 7)'],
-        explain:'Zitrat schützt vor Steinbildung. Ist davon zu wenig vorhanden, kann Alkalizitrat den Spiegel anheben.'},
+        explain:'Zitrat schützt vor Steinen. Sie haben zu wenig davon. Alkalizitrat kann den Wert anheben.'},
       {key:'hyperox',label:'Zu viel Oxalat im Urin (über 0,5 mmol/Tag)',
         diet:['Oxalatreiche Lebensmittel reduzieren (z. B. Rhabarber, Spinat, Mangold, Rote Bete, Nüsse, Schokolade, schwarzer Tee)','Ausreichend Kalzium zu den Mahlzeiten (bindet Oxalat im Darm)'],
         meds:['Magnesium 200–400 mg/Tag','bei Werten 0,5–1 mmol/Tag: Alkalizitrat 9–12 g/Tag','bei über 1 mmol/Tag: zusätzlich Vitamin B6 (Pyridoxin), Start ca. 5 mg/kg Körpergewicht'],
-        explain:'Oxalat bildet zusammen mit Kalzium die Steine. Über die Ernährung und ggf. Magnesium/Vitamin B6 lässt sich gegensteuern.'},
+        explain:'Oxalat und Kalzium bilden zusammen die Steine. Dagegen kann eine andere Ernährung helfen, manchmal auch Magnesium oder Vitamin B6.'},
       {key:'hyperur',label:'Zu viel Harnsäure im Urin (über 4 mmol/Tag)',
-        diet:['Weniger Fleisch, Innereien und Alkohol','purinarme Kost'],
+        diet:['Weniger Fleisch, Wurst, Innereien und Alkohol'],
         meds:['Alkalizitrat 9–12 g/Tag plus Allopurinol 100 mg/Tag'],
-        explain:'Harnsäure-Kristalle können die Kalziumoxalat-Steinbildung anstoßen. Allopurinol senkt die Harnsäure.'},
+        explain:'Kristalle aus Harnsäure können solche Steine auslösen. Allopurinol senkt die Harnsäure.'},
       {key:'hyperur2',label:'Zu viel Harnsäure im Urin UND erhöhte Harnsäure im Blut',
-        diet:['purinarme Kost','Alkohol meiden'],
+        diet:['weniger Fleisch, Wurst und Innereien','Alkohol meiden'],
         meds:['Alkalizitrat 9–12 g/Tag plus Allopurinol 100–300 mg/Tag'],
-        explain:'Sind Urin- und Blutwerte erhöht, wird Allopurinol meist höher dosiert.'},
+        explain:'Ihre Harnsäure ist in Urin und Blut zu hoch. Dann ist oft mehr Allopurinol nötig.'},
       {key:'hypomag',label:'Zu wenig Magnesium im Urin (unter 3 mmol/Tag)',
         diet:['magnesiumreiche Ernährung'],
         meds:['Magnesium 200–400 mg/Tag'],
-        explain:'Magnesium wirkt als natürlicher Schutzfaktor gegen Steine.'}
+        explain:'Magnesium schützt auf natürliche Weise vor Steinen.'}
     ]
   },
   caph: {
     title:'Kalziumphosphat-Steine',
     heading:'Vorbeugung bei Kalziumphosphat-Steinen',
-    intro:'Die genaue Unterart steht in Ihrer Steinanalyse. Solange sie nicht bekannt ist, gelten die folgenden allgemeinen Punkte.',
+    intro:'Die genaue Unterart steht in Ihrer Steinanalyse. Ist sie nicht bekannt, gelten diese Punkte.',
     findings:[
       {key:'hcalc1',label:'Zu viel Kalzium im Urin (leicht erhöht, 5–8 mmol/Tag) und/oder Übersäuerung',
         diet:['Kochsalz reduzieren'],
         meds:['Alkalizitrat 9–12 g/Tag'],
-        explain:'Alkalizitrat unterstützt das Gleichgewicht im Urin.'},
+        explain:'Alkalizitrat hilft, den Urin im Gleichgewicht zu halten.'},
       {key:'hcalc2',label:'Deutlich zu viel Kalzium im Urin (über 8 mmol/Tag)',
         diet:['Kochsalz reduzieren'],
-        meds:['Alkalizitrat plus Hydrochlorothiazid 25–50 mg/Tag'],
-        explain:'Das Thiazid senkt die Kalziummenge, Alkalizitrat ergänzt.'},
+        meds:['Alkalizitrat','Fragen Sie Ihre Ärztin oder Ihren Arzt, ob ein Thiazid-ähnliches Mittel (z. B. Chlortalidon oder Indapamid) für Sie infrage kommt.'],
+        explain:'Das Thiazid senkt das Kalzium im Urin. Alkalizitrat kommt dazu.'},
       {key:'highph',label:'Dauerhaft hoher Urin-pH (über 5,8)',
         diet:[],
         meds:['nach Ausschluss von Infekt und Übersäuerung (RTA): L-Methionin, um den Urin-pH auf 5,8–6,2 einzustellen'],
-        explain:'Ein zu hoher (alkalischer) Urin-pH fördert Kalziumphosphat-Steine. Wichtig ist, vorher einen Harnwegsinfekt und eine renal-tubuläre Azidose auszuschließen.'},
+        explain:'Ist der Urin nicht sauer genug, entstehen diese Steine leichter. Vor einer Behandlung muss geklärt sein: Liegt ein Infekt der Harnwege vor? Liegt eine Störung der Niere vor (renal-tubuläre Azidose)?'},
       {key:'hcalciemia',label:'Erhöhtes Kalzium im Blut',
         diet:[],
         meds:[],
         lab:'Hier sollte eine Überfunktion der Nebenschilddrüse (Hyperparathyreoidismus) ärztlich abgeklärt werden.',
-        explain:'Erhöhtes Blut-Kalzium braucht eine ärztliche Ursachensuche.'},
+        explain:'Sie haben zu viel Kalzium im Blut. Die Ursache sollte ein Arzt oder eine Ärztin suchen.'},
       {key:'infect',label:'Harnwegsinfekt nachgewiesen',
         diet:[],
         meds:['gezielte Antibiotika nach ärztlicher Anordnung'],
-        explain:'Ein Infekt sollte gezielt behandelt werden.'}
+        explain:'Der Infekt sollte gezielt behandelt werden.'}
     ]
   },
   caph_apatite: {
     title:'Kalziumphosphat-Steine (Karbonatapatit/Dahllit)',
     heading:'Vorbeugung bei Karbonatapatit-Steinen (Dahllit)',
-    intro:'Karbonatapatit (auch „Dahllit" genannt) ist die häufigere Form der Kalziumphosphat-Steine. Sie hängt oft mit einem zu hohen Urin-pH, Harnwegsinfekten, einer Übersäuerungsstörung der Niere (renal-tubuläre Azidose) oder einer Nebenschilddrüsen-Überfunktion zusammen.',
+    intro:'Karbonatapatit (auch „Dahllit") ist die häufigere Form der Kalziumphosphat-Steine. Oft ist der Urin nicht sauer genug. Auch ein Infekt der Harnwege, eine Störung der Niere (renal-tubuläre Azidose) oder eine Überfunktion der Nebenschilddrüse kann dahinterstecken.',
     findings:[
       {key:'hcalc1',label:'Zu viel Kalzium im Urin (leicht erhöht, 5–8 mmol/Tag) und/oder Übersäuerung',
         diet:['Kochsalz reduzieren'],
         meds:['Alkalizitrat 9–12 g/Tag'],
-        explain:'Alkalizitrat unterstützt das Gleichgewicht im Urin.'},
+        explain:'Alkalizitrat hilft, den Urin im Gleichgewicht zu halten.'},
       {key:'hcalc2',label:'Deutlich zu viel Kalzium im Urin (über 8 mmol/Tag)',
         diet:['Kochsalz reduzieren'],
-        meds:['Alkalizitrat plus Hydrochlorothiazid 25–50 mg/Tag'],
-        explain:'Das Thiazid senkt die Kalziummenge, Alkalizitrat ergänzt.'},
+        meds:['Alkalizitrat','Fragen Sie Ihre Ärztin oder Ihren Arzt, ob ein Thiazid-ähnliches Mittel (z. B. Chlortalidon oder Indapamid) für Sie infrage kommt.'],
+        explain:'Das Thiazid senkt das Kalzium im Urin. Alkalizitrat kommt dazu.'},
       {key:'highph',label:'Dauerhaft hoher Urin-pH (über 5,8)',
         diet:[],
         meds:['nach Ausschluss von Infekt und Übersäuerung (RTA): L-Methionin, um den Urin-pH auf 5,8–6,2 einzustellen'],
-        explain:'Ein zu hoher (alkalischer) Urin-pH fördert diese Steine. Wichtig ist, vorher einen Harnwegsinfekt und eine renal-tubuläre Azidose auszuschließen.'},
+        explain:'Ist der Urin nicht sauer genug, entstehen diese Steine leichter. Vor einer Behandlung muss geklärt sein: Liegt ein Infekt der Harnwege vor? Liegt eine Störung der Niere vor (renal-tubuläre Azidose)?'},
       {key:'hcalciemia',label:'Erhöhtes Kalzium im Blut',
         diet:[],
         meds:[],
         lab:'Hier sollte eine Überfunktion der Nebenschilddrüse (Hyperparathyreoidismus) ärztlich abgeklärt werden.',
-        explain:'Erhöhtes Blut-Kalzium braucht eine ärztliche Ursachensuche.'},
+        explain:'Sie haben zu viel Kalzium im Blut. Die Ursache sollte ein Arzt oder eine Ärztin suchen.'},
       {key:'infect',label:'Harnwegsinfekt nachgewiesen',
         diet:[],
         meds:['gezielte Antibiotika nach ärztlicher Anordnung'],
-        explain:'Ein Infekt sollte gezielt behandelt werden.'}
+        explain:'Der Infekt sollte gezielt behandelt werden.'}
     ]
   },
   caph_brushite: {
     title:'Kalziumphosphat-Steine (Brushit)',
     heading:'Vorbeugung bei Brushit-Steinen',
-    intro:'Brushit (Kalziumhydrogenphosphat-Dihydrat) ist eine Hochrisiko-Form der Kalziumphosphat-Steine und braucht eine besonders konsequente Vorbeugung.',
+    intro:'Brushit ist eine Form der Kalziumphosphat-Steine. Diese Steine kommen besonders oft wieder. Deshalb ist Vorbeugung hier sehr wichtig.',
     fixed:{
       steps:[
-        {h:'Wichtige Vorab-Abklärung',t:'Vor der gezielten Vorbeugung sollten eine Überfunktion der Nebenschilddrüse (Hyperparathyreoidismus) und eine Übersäuerungsstörung der Niere (renal-tubuläre Azidose) ärztlich ausgeschlossen werden.'}
+        {h:'Wichtige Vorab-Abklärung',t:'Zuerst sollten zwei Krankheiten ärztlich ausgeschlossen werden: eine Überfunktion der Nebenschilddrüse (Hyperparathyreoidismus) und eine Störung der Niere (renal-tubuläre Azidose).'}
       ]
     },
     findings:[
       {key:'hcalc2',label:'Zu viel Kalzium im Urin (über 8 mmol/Tag)',
         diet:['Kochsalz reduzieren'],
-        meds:['Hydrochlorothiazid 25–50 mg/Tag'],
-        explain:'Bei Brushit-Steinen senkt ein entwässerndes Mittel (Thiazid) die Kalziummenge im Urin.'}
+        meds:['Fragen Sie Ihre Ärztin oder Ihren Arzt, ob ein Thiazid-ähnliches Mittel (z. B. Chlortalidon oder Indapamid) für Sie infrage kommt.'],
+        explain:'Ein entwässerndes Mittel (Thiazid) kann das Kalzium im Urin senken.'}
     ]
   },
   uric: {
     title:'Harnsäure-Steine',
     heading:'Vorbeugung bei Harnsäure-Steinen',
-    intro:'Harnsäure-Steine entstehen vor allem bei zu saurem Urin und/oder zu viel Harnsäure. Eine Besonderheit: bestehende Harnsäure-Steine lassen sich oft allein durch Anheben des Urin-pH wieder auflösen (Chemolitholyse).',
+    intro:'Diese Steine entstehen vor allem, wenn der Urin zu sauer ist oder zu viel Harnsäure enthält. Das Besondere: Oft lösen sie sich wieder auf, wenn der Urin weniger sauer wird.',
     findings:[
-      {key:'acid',label:'Dauerhaft zu saurer Urin (Urin-pH unter 5,8 / „Säurestarre")',
-        diet:['purinarme Kost','reichlich trinken'],
+      {key:'acid',label:'Dauerhaft zu saurer Urin (Urin-pH unter 5,8)',
+        diet:['weniger Fleisch, Wurst und Innereien','reichlich trinken'],
         meds:['Alkalizitrat oder Natriumbikarbonat, dosiert nach Urin-pH','Zur Auflösung vorhandener Steine: Ziel-pH 7,0–7,2','Zur Vorbeugung: Ziel-pH 6,5–6,8'],
-        explain:'Ein zu saurer Urin lässt Harnsäure auskristallisieren. Wird der Urin durch Alkalizitrate gezielt weniger sauer gemacht, können vorhandene Steine sich auflösen und neue verhindert werden.'},
+        explain:'Ist der Urin zu sauer, bildet Harnsäure Kristalle. Alkalizitrat macht den Urin weniger sauer. So können sich alte Steine auflösen. Auch neuen Steinen kann das vorbeugen.'},
       {key:'hyperur',label:'Zu viel Harnsäure im Urin (über 4 mmol/Tag), ohne erhöhte Blut-Harnsäure',
         diet:['weniger Fleisch, Innereien, Alkohol'],
         meds:['Allopurinol 100 mg/Tag'],
-        explain:'Allopurinol senkt die Harnsäureproduktion.'},
+        explain:'Allopurinol senkt die Bildung von Harnsäure.'},
       {key:'hyperur2',label:'Zu viel Harnsäure im Urin UND erhöhte Harnsäure im Blut',
-        diet:['purinarme Kost'],
+        diet:['weniger Fleisch, Wurst und Innereien'],
         meds:['Allopurinol 100–300 mg/Tag'],
-        explain:'Bei gleichzeitig erhöhtem Blutwert wird höher dosiert.'}
+        explain:'Ist auch der Blutwert zu hoch, ist oft mehr Allopurinol nötig.'}
     ]
   },
   amur: {
     title:'Ammoniumurat-Steine',
     heading:'Vorbeugung bei Ammoniumurat-Steinen',
-    intro:'Diese seltenen Steine entstehen oft im Zusammenhang mit Harnwegsinfekten, Mangelernährung oder stark harnsäurereicher vegetarischer Kost.',
+    intro:'Diese Steine sind selten. Sie entstehen oft bei einem Infekt der Harnwege, bei Mangelernährung oder bei vegetarischer Kost, die viel Harnsäure bildet.',
     findings:[
       {key:'infect',label:'Harnwegsinfekt nachgewiesen (Urin-pH über 6,5)',
         diet:[],
         meds:['gezielte Antibiotika nach ärztlicher Anordnung'],
-        explain:'Der auslösende Infekt sollte gezielt behandelt werden.'},
+        explain:'Der Infekt sollte gezielt behandelt werden.'},
       {key:'noinfect',label:'Hoher Urin-pH (über 6,5), aber kein Infekt',
         diet:[],
         meds:['L-Methionin, um den Urin anzusäuern (Ziel-pH 5,8–6,2)'],
-        explain:'Ein zu basischer Urin wird vorsichtig angesäuert.'},
+        explain:'Der Urin wird vorsichtig saurer gemacht.'},
       {key:'hyperur',label:'Zu viel Harnsäure im Urin',
-        diet:['purinarme Kost'],
+        diet:['weniger Fleisch, Wurst und Innereien'],
         meds:['Allopurinol (alternativ Febuxostat)'],
-        explain:'Senkt die Harnsäurespiegel in Blut und/oder Urin.'}
+        explain:'Das Mittel senkt die Harnsäure in Blut oder Urin.'}
     ]
   },
   stru: {
     title:'Struvit- / Infekt-Steine',
     heading:'Vorbeugung bei Struvit- / Infekt-Steinen',
-    intro:'Struvit-Steine („Infektsteine") werden durch bestimmte Bakterien im Urin verursacht.',
+    intro:'Struvit-Steine entstehen durch bestimmte Bakterien im Urin. Sie heißen auch „Infektsteine".',
     preNote:{
       title:'Zuerst: erweiterte Untersuchung empfohlen',
-      body:'Bei Infektsteinen sollte zunächst eine erweiterte Untersuchung erfolgen. Dazu gehören ein <strong>Urin-pH-Tagesprofil</strong>, eine <strong>Urinkultur mit Antibiogramm</strong> (Test, welches Antibiotikum wirkt) und – falls Steine entfernt wurden – eine <strong>mikrobiologische Untersuchung der Steine</strong>. So lässt sich der auslösende Infekt gezielt behandeln.'
+      body:'Zuerst sollte der Infekt genauer untersucht werden. Dazu gehören ein <strong>Urin-pH-Tagesprofil</strong> und eine <strong>Urinkultur mit Antibiogramm</strong>. Dieser Test zeigt, welches Antibiotikum wirkt. Wurden Steine entfernt, sollten auch sie <strong>auf Bakterien untersucht</strong> werden. So lässt sich der Infekt gezielt behandeln.'
     },
     fixed:{
       steps:[
-        {h:'Steine vollständig entfernen',t:'Eine vollständige operative Entfernung aller Steinanteile wird angestrebt – sonst bleiben Bakterien-„Nester" zurück.'},
-        {h:'Infekt gezielt behandeln',t:'Eine gezielte Antibiotika-Therapie nach Antibiogramm, ggf. auch vorbeugend, ist zentral.', med:true},
-        {h:'Bei wiederholten Steinen ansäuern',t:'Kommt es trotzdem zu neuen Steinen, kann L-Methionin den Urin ansäuern (Ziel-pH 5,8–6,2).', med:true}
+        {h:'Steine vollständig entfernen',t:'Ziel ist, bei der Operation alle Teile des Steins zu entfernen. Sonst bleiben Bakterien zurück.'},
+        {h:'Infekt gezielt behandeln',t:'Wichtig ist ein Antibiotikum, das gegen Ihre Bakterien wirkt. Manchmal wird es auch zur Vorbeugung gegeben.', med:true},
+        {h:'Bei neuen Steinen den Urin saurer machen',t:'Kommen trotzdem neue Steine, kann L-Methionin den Urin saurer machen (Ziel-pH 5,8–6,2).', med:true}
       ]
     }
   },
   cyst: {
     title:'Zystin-Steine',
     heading:'Vorbeugung bei Zystin-Steinen',
-    intro:'Zystin-Steine beruhen auf einer angeborenen Stoffwechselstörung (Zystinurie). Die Vorbeugung steht auf drei Säulen.',
+    intro:'Zystin-Steine entstehen durch eine angeborene Störung im Stoffwechsel (Zystinurie). Die Vorbeugung hat drei Teile: viel trinken, den Urin weniger sauer machen und bei Bedarf ein Medikament.',
     fixed:{
       steps:[
-        {h:'Sehr viel trinken',t:'Sehr hohe Trinkmenge mit dem Ziel einer <strong>Urinproduktion</strong> von mehr als 3,5 Litern pro Tag bei Erwachsenen (bei Kindern ist die Zielmenge geringer und richtet sich nach der Körpergröße – sie wird ärztlich festgelegt).'},
-        {h:'Alkalisierung des Urins (Anhebung des Urin-pH-Werts)',t:'Alkalizitrat oder Natriumbikarbonat, um den Urin-pH dauerhaft über 7,5 zu halten.', med:true}
+        {h:'Sehr viel trinken',t:'Erwachsene sollten so viel trinken, dass sie mehr als <strong>3,5 Liter Urin</strong> am Tag haben. Bei Kindern ist die Menge kleiner. Sie hängt von der Körpergröße ab und wird ärztlich festgelegt.'},
+        {h:'Den Urin weniger sauer machen',t:'Alkalizitrat oder Natriumbikarbonat sollen den Urin-pH dauerhaft über 7,5 halten.', med:true}
       ]
     },
     findings:[
       {key:'low',label:'Zystin im Urin unter 3 mmol/Tag',
         diet:[],
-        meds:['Tiopronin – nur, falls trotz Trinken und Alkalisierung des Urins (Anhebung des Urin-pH-Werts) weiter Steine auftreten'],
-        explain:'Solange die Ausscheidung niedriger ist, reicht oft Trinken plus Alkalisierung des Urins (Anhebung des Urin-pH-Werts).'},
+        meds:['Tiopronin – nur, falls trotz viel Trinken und weniger saurem Urin weiter Steine auftreten'],
+        explain:'Dann reicht es oft, viel zu trinken und den Urin weniger sauer zu machen.'},
       {key:'high',label:'Zystin im Urin über 3 mmol/Tag',
         diet:[],
         meds:['Tiopronin 2× 250 mg/Tag, bis maximal 2 g/Tag'],
-        explain:'Bei höherer Ausscheidung wird zusätzlich Tiopronin eingesetzt.'}
+        explain:'Dann wird auch Tiopronin eingesetzt.'}
     ]
   },
   rare: {
     title:'Seltene Steine',
     heading:'Vorbeugung bei seltenen Steinen',
-    intro:'Zu den seltenen Steinen zählen z. B. Xanthin-Steine, 2,8-Dihydroxyadenin-Steine, Matrix-Steine und durch Medikamente ausgelöste Steine. Für diese Steine gibt es keine einfache Standard-Empfehlung.',
+    intro:'Dazu zählen zum Beispiel Xanthin-Steine, 2,8-Dihydroxyadenin-Steine und Matrix-Steine. Auch Medikamente können Steine auslösen. Eine einfache Empfehlung für alle gibt es hier nicht.',
     rareNote:true
   }
 };
@@ -975,189 +1021,189 @@ const THERAPY_EN = {
   caox: {
     title:'Calcium oxalate stones',
     heading:'Prevention of calcium oxalate stones',
-    intro:'For these stones the most important basis is always the general prevention (see the section „Applies to all stone types"). In addition, targeted prevention depends on what was abnormal in your metabolic work-up.',
+    intro:'General prevention matters most. You will find it in the section „Applies to all stone types". In addition, there are tips that match your abnormal values.',
     findings:[
       {key:'hcalc1',label:'Too much calcium in the urine (mildly raised, 5–8 mmol/day)',
         diet:['Reduce table salt (< 6 g/day)','Keep protein moderate'],
         meds:['Alkaline citrate 9–12 g/day','or sodium bicarbonate'],
-        explain:'More calcium than usual is lost through the urine. Alkaline citrate can help slow down crystal formation.'},
+        explain:'You lose more calcium than usual through the urine. Alkaline citrate can slow down the forming of crystals.'},
       {key:'hcalc2',label:'Clearly too much calcium in the urine (over 8 mmol/day)',
         diet:['Reduce table salt (< 6 g/day)'],
-        meds:['Hydrochlorothiazide 25–50 mg/day'],
-        explain:'When calcium excretion is strongly raised, a diuretic (thiazide) can lower the amount of calcium in the urine.'},
+        meds:['Ask your doctor whether a thiazide-like medication (e.g. chlortalidone or indapamide) is an option for you.'],
+        explain:'You lose a lot of calcium through the urine. A water tablet (thiazide) can lower the amount.'},
       {key:'hypocit',label:'Too little citrate in the urine (under 1.7 mmol/day)',
         diet:['Citrus fruit / lemon juice can help'],
         meds:['Alkaline citrate 9–12 g/day (target urine pH under 7)'],
-        explain:'Citrate protects against stone formation. If there is too little of it, alkaline citrate can raise the level.'},
+        explain:'Citrate protects against stones. You have too little of it. Alkaline citrate can raise the level.'},
       {key:'hyperox',label:'Too much oxalate in the urine (over 0.5 mmol/day)',
         diet:['Reduce oxalate-rich foods (e.g. rhubarb, spinach, chard, beetroot, nuts, chocolate, black tea)','Enough calcium with meals (binds oxalate in the gut)'],
         meds:['Magnesium 200–400 mg/day','for values 0.5–1 mmol/day: alkaline citrate 9–12 g/day','for over 1 mmol/day: additionally vitamin B6 (pyridoxine), start approx. 5 mg/kg body weight'],
-        explain:'Oxalate together with calcium forms the stones. Diet and, if needed, magnesium/vitamin B6 can counteract this.'},
+        explain:'Oxalate and calcium together form the stones. A change in diet can help, and sometimes magnesium or vitamin B6.'},
       {key:'hyperur',label:'Too much uric acid in the urine (over 4 mmol/day)',
-        diet:['Less meat, offal and alcohol','low-purine diet'],
+        diet:['Less meat, sausage, offal and alcohol'],
         meds:['Alkaline citrate 9–12 g/day plus allopurinol 100 mg/day'],
-        explain:'Uric acid crystals can trigger calcium oxalate stone formation. Allopurinol lowers uric acid.'},
+        explain:'Crystals of uric acid can trigger these stones. Allopurinol lowers uric acid.'},
       {key:'hyperur2',label:'Too much uric acid in the urine AND raised uric acid in the blood',
-        diet:['low-purine diet','avoid alcohol'],
+        diet:['less meat, sausage and offal','avoid alcohol'],
         meds:['Alkaline citrate 9–12 g/day plus allopurinol 100–300 mg/day'],
-        explain:'If both urine and blood values are raised, allopurinol is usually dosed higher.'},
+        explain:'Your uric acid is too high in both urine and blood. More allopurinol is then often needed.'},
       {key:'hypomag',label:'Too little magnesium in the urine (under 3 mmol/day)',
         diet:['magnesium-rich diet'],
         meds:['Magnesium 200–400 mg/day'],
-        explain:'Magnesium acts as a natural protective factor against stones.'}
+        explain:'Magnesium is a natural protection against stones.'}
     ]
   },
   caph: {
     title:'Calcium phosphate stones',
     heading:'Prevention of calcium phosphate stones',
-    intro:'The exact subtype is given in your stone analysis. As long as it is not known, the following general points apply.',
+    intro:'The exact subtype is given in your stone analysis. If it is not known, these points apply.',
     findings:[
       {key:'hcalc1',label:'Too much calcium in the urine (mildly raised, 5–8 mmol/day) and/or acid-balance disorder',
         diet:['Reduce table salt'],
         meds:['Alkaline citrate 9–12 g/day'],
-        explain:'Alkaline citrate supports the balance in the urine.'},
+        explain:'Alkaline citrate helps to keep the urine in balance.'},
       {key:'hcalc2',label:'Clearly too much calcium in the urine (over 8 mmol/day)',
         diet:['Reduce table salt'],
-        meds:['Alkaline citrate plus hydrochlorothiazide 25–50 mg/day'],
-        explain:'The thiazide lowers the amount of calcium, alkaline citrate adds to this.'},
+        meds:['Alkaline citrate','Ask your doctor whether a thiazide-like medication (e.g. chlortalidone or indapamide) is an option for you.'],
+        explain:'The thiazide lowers the calcium in the urine. Alkaline citrate is added.'},
       {key:'highph',label:'Persistently high urine pH (over 5.8)',
         diet:[],
         meds:['after excluding infection and acid-balance disorder (RTA): L-methionine, to set the urine pH to 5.8–6.2'],
-        explain:'A too high (alkaline) urine pH promotes calcium phosphate stones. It is important to first exclude a urinary infection and renal tubular acidosis.'},
+        explain:'If the urine is not acidic enough, these stones form more easily. Before treatment, two things must be clear: Is there a urinary infection? Is there a kidney disorder (renal tubular acidosis)?'},
       {key:'hcalciemia',label:'Raised calcium in the blood',
         diet:[],
         meds:[],
         lab:'Here an overactive parathyroid gland (hyperparathyroidism) should be clarified by a doctor.',
-        explain:'Raised blood calcium needs a medical search for the cause.'},
+        explain:'You have too much calcium in the blood. A doctor should look for the cause.'},
       {key:'infect',label:'Urinary infection detected',
         diet:[],
         meds:['targeted antibiotics as prescribed by a doctor'],
-        explain:'An infection should be treated specifically.'}
+        explain:'The infection should be treated in a targeted way.'}
     ]
   },
   caph_apatite: {
     title:'Calcium phosphate stones (carbonate apatite/dahllite)',
     heading:'Prevention of carbonate apatite stones (dahllite)',
-    intro:'Carbonate apatite (also called „dahllite") is the more common form of calcium phosphate stones. It is often linked to a too high urine pH, urinary infections, an acid-balance disorder of the kidney (renal tubular acidosis) or an overactive parathyroid gland.',
+    intro:'Carbonate apatite (also called „dahllite") is the more common form of calcium phosphate stones. Often the urine is not acidic enough. A urinary infection, a kidney disorder (renal tubular acidosis) or an overactive parathyroid gland can also be behind it.',
     findings:[
       {key:'hcalc1',label:'Too much calcium in the urine (mildly raised, 5–8 mmol/day) and/or acid-balance disorder',
         diet:['Reduce table salt'],
         meds:['Alkaline citrate 9–12 g/day'],
-        explain:'Alkaline citrate supports the balance in the urine.'},
+        explain:'Alkaline citrate helps to keep the urine in balance.'},
       {key:'hcalc2',label:'Clearly too much calcium in the urine (over 8 mmol/day)',
         diet:['Reduce table salt'],
-        meds:['Alkaline citrate plus hydrochlorothiazide 25–50 mg/day'],
-        explain:'The thiazide lowers the amount of calcium, alkaline citrate adds to this.'},
+        meds:['Alkaline citrate','Ask your doctor whether a thiazide-like medication (e.g. chlortalidone or indapamide) is an option for you.'],
+        explain:'The thiazide lowers the calcium in the urine. Alkaline citrate is added.'},
       {key:'highph',label:'Persistently high urine pH (over 5.8)',
         diet:[],
         meds:['after excluding infection and acid-balance disorder (RTA): L-methionine, to set the urine pH to 5.8–6.2'],
-        explain:'A too high (alkaline) urine pH promotes these stones. It is important to first exclude a urinary infection and renal tubular acidosis.'},
+        explain:'If the urine is not acidic enough, these stones form more easily. Before treatment, two things must be clear: Is there a urinary infection? Is there a kidney disorder (renal tubular acidosis)?'},
       {key:'hcalciemia',label:'Raised calcium in the blood',
         diet:[],
         meds:[],
         lab:'Here an overactive parathyroid gland (hyperparathyroidism) should be clarified by a doctor.',
-        explain:'Raised blood calcium needs a medical search for the cause.'},
+        explain:'You have too much calcium in the blood. A doctor should look for the cause.'},
       {key:'infect',label:'Urinary infection detected',
         diet:[],
         meds:['targeted antibiotics as prescribed by a doctor'],
-        explain:'An infection should be treated specifically.'}
+        explain:'The infection should be treated in a targeted way.'}
     ]
   },
   caph_brushite: {
     title:'Calcium phosphate stones (brushite)',
     heading:'Prevention of brushite stones',
-    intro:'Brushite (calcium hydrogen phosphate dihydrate) is a high-risk form of calcium phosphate stones and needs particularly consistent prevention.',
+    intro:'Brushite is a form of calcium phosphate stones. These stones come back especially often. That is why prevention is very important here.',
     fixed:{
       steps:[
-        {h:'Important work-up beforehand',t:'Before targeted prevention, an overactive parathyroid gland (hyperparathyroidism) and an acid-balance disorder of the kidney (renal tubular acidosis) should be excluded by a doctor.'}
+        {h:'Important work-up beforehand',t:'First, a doctor should rule out two diseases: an overactive parathyroid gland (hyperparathyroidism) and a kidney disorder (renal tubular acidosis).'}
       ]
     },
     findings:[
       {key:'hcalc2',label:'Too much calcium in the urine (over 8 mmol/day)',
         diet:['Reduce table salt'],
-        meds:['Hydrochlorothiazide 25–50 mg/day'],
-        explain:'In brushite stones a diuretic (thiazide) lowers the amount of calcium in the urine.'}
+        meds:['Ask your doctor whether a thiazide-like medication (e.g. chlortalidone or indapamide) is an option for you.'],
+        explain:'A water tablet (thiazide) can lower the calcium in the urine.'}
     ]
   },
   uric: {
     title:'Uric acid stones',
     heading:'Prevention of uric acid stones',
-    intro:'Uric acid stones form mainly with too acidic urine and/or too much uric acid. One special feature: existing uric acid stones can often be dissolved again simply by raising the urine pH (chemolitholysis).',
+    intro:'These stones mainly form when the urine is too acidic or contains too much uric acid. What is special: they often dissolve again when the urine becomes less acidic.',
     findings:[
-      {key:'acid',label:'Persistently too acidic urine (urine pH under 5.8 / „acid rigidity")',
-        diet:['low-purine diet','drink plenty'],
+      {key:'acid',label:'Persistently too acidic urine (urine pH under 5.8)',
+        diet:['less meat, sausage and offal','drink plenty'],
         meds:['Alkaline citrate or sodium bicarbonate, dosed by urine pH','To dissolve existing stones: target pH 7.0–7.2','For prevention: target pH 6.5–6.8'],
-        explain:'Too acidic urine lets uric acid crystallise. If the urine is made less acidic in a targeted way with alkaline citrates, existing stones can dissolve and new ones be prevented.'},
+        explain:'If the urine is too acidic, uric acid forms crystals. Alkaline citrate makes the urine less acidic. Old stones can then dissolve. It can also help to prevent new stones.'},
       {key:'hyperur',label:'Too much uric acid in the urine (over 4 mmol/day), without raised blood uric acid',
         diet:['less meat, offal, alcohol'],
         meds:['Allopurinol 100 mg/day'],
-        explain:'Allopurinol lowers uric acid production.'},
+        explain:'Allopurinol lowers how much uric acid is made.'},
       {key:'hyperur2',label:'Too much uric acid in the urine AND raised uric acid in the blood',
-        diet:['low-purine diet'],
+        diet:['less meat, sausage and offal'],
         meds:['Allopurinol 100–300 mg/day'],
-        explain:'If the blood value is raised at the same time, the dose is higher.'}
+        explain:'If the blood value is also too high, more allopurinol is often needed.'}
     ]
   },
   amur: {
     title:'Ammonium urate stones',
     heading:'Prevention of ammonium urate stones',
-    intro:'These rare stones often arise in connection with urinary infections, malnutrition or a strongly uric-acid-rich vegetarian diet.',
+    intro:'These stones are rare. They often form with a urinary infection, with malnutrition or with a vegetarian diet that produces a lot of uric acid.',
     findings:[
       {key:'infect',label:'Urinary infection detected (urine pH over 6.5)',
         diet:[],
         meds:['targeted antibiotics as prescribed by a doctor'],
-        explain:'The triggering infection should be treated specifically.'},
+        explain:'The infection should be treated in a targeted way.'},
       {key:'noinfect',label:'High urine pH (over 6.5), but no infection',
         diet:[],
         meds:['L-methionine, to acidify the urine (target pH 5.8–6.2)'],
-        explain:'A too alkaline urine is carefully acidified.'},
+        explain:'The urine is carefully made more acidic.'},
       {key:'hyperur',label:'Too much uric acid in the urine',
-        diet:['low-purine diet'],
+        diet:['less meat, sausage and offal'],
         meds:['Allopurinol (alternatively febuxostat)'],
-        explain:'Lowers uric acid levels in blood and/or urine.'}
+        explain:'The medication lowers uric acid in blood or urine.'}
     ]
   },
   stru: {
     title:'Struvite / infection stones',
     heading:'Prevention of struvite / infection stones',
-    intro:'Struvite stones („infection stones") are caused by certain bacteria in the urine.',
+    intro:'Struvite stones are caused by certain bacteria in the urine. They are also called „infection stones".',
     preNote:{
       title:'First: extended work-up recommended',
-      body:'For infection stones an extended work-up should be done first. This includes a <strong>urine pH day profile</strong>, a <strong>urine culture with antibiogram</strong> (test of which antibiotic works) and – if stones were removed – a <strong>microbiological examination of the stones</strong>. This allows the triggering infection to be treated specifically.'
+      body:'First, the infection should be looked at more closely. This includes a <strong>urine pH day profile</strong> and a <strong>urine culture with antibiogram</strong>. This test shows which antibiotic works. If stones were removed, they should also be <strong>tested for bacteria</strong>. The infection can then be treated in a targeted way.'
     },
     fixed:{
       steps:[
-        {h:'Remove stones completely',t:'A complete surgical removal of all stone fragments is aimed for – otherwise bacterial „nests" remain.'},
-        {h:'Treat the infection specifically',t:'A targeted antibiotic therapy guided by the antibiogram, if needed also preventively, is central.', med:true},
-        {h:'Acidify in case of repeated stones',t:'If new stones still occur, L-methionine can acidify the urine (target pH 5.8–6.2).', med:true}
+        {h:'Remove stones completely',t:'The goal is to remove all parts of the stone during surgery. Otherwise bacteria remain.'},
+        {h:'Treat the infection specifically',t:'What matters is an antibiotic that works against your bacteria. Sometimes it is also given for prevention.', med:true},
+        {h:'If new stones form, make the urine more acidic',t:'If new stones still form, L-methionine can make the urine more acidic (target pH 5.8–6.2).', med:true}
       ]
     }
   },
   cyst: {
     title:'Cystine stones',
     heading:'Prevention of cystine stones',
-    intro:'Cystine stones are based on an inherited metabolic disorder (cystinuria). Prevention rests on three pillars.',
+    intro:'Cystine stones are caused by an inherited metabolic disorder (cystinuria). Prevention has three parts: drinking a lot, making the urine less acidic and, if needed, a medication.',
     fixed:{
       steps:[
-        {h:'Drink very large amounts',t:'A very high fluid intake with the goal of a <strong>urine output</strong> of more than 3.5 litres per day in adults (in children the target is lower and depends on body size – it is set by a doctor).'},
-        {h:'Alkalisation of the urine (raising the urine pH)',t:'Alkaline citrate or sodium bicarbonate, to keep the urine pH permanently above 7.5.', med:true}
+        {h:'Drink very large amounts',t:'Adults should drink enough to pass more than <strong>3.5 litres of urine</strong> per day. In children the amount is smaller. It depends on body size and is set by a doctor.'},
+        {h:'Making the urine less acidic',t:'Alkaline citrate or sodium bicarbonate should keep the urine pH above 7.5 at all times.', med:true}
       ]
     },
     findings:[
       {key:'low',label:'Cystine in the urine under 3 mmol/day',
         diet:[],
-        meds:['Tiopronin – only if stones keep occurring despite drinking and alkalisation of the urine (raising the urine pH)'],
-        explain:'As long as excretion is lower, drinking plus alkalisation of the urine (raising the urine pH) is often enough.'},
+        meds:['Tiopronin – only if stones keep occurring despite drinking a lot and less acidic urine'],
+        explain:'Then it is often enough to drink a lot and make the urine less acidic.'},
       {key:'high',label:'Cystine in the urine over 3 mmol/day',
         diet:[],
         meds:['Tiopronin 2× 250 mg/day, up to a maximum of 2 g/day'],
-        explain:'With higher excretion, tiopronin is used in addition.'}
+        explain:'Then tiopronin is also used.'}
     ]
   },
   rare: {
     title:'Rare stones',
     heading:'Prevention of rare stones',
-    intro:'Rare stones include, for example, xanthine stones, 2,8-dihydroxyadenine stones, matrix stones and drug-induced stones. There is no simple standard recommendation for these stones.',
+    intro:'Examples are xanthine stones, 2,8-dihydroxyadenine stones and matrix stones. Medications can also cause stones. There is no simple advice here that fits everyone.',
     rareNote:true
   }
 };
@@ -1168,7 +1214,7 @@ const THERAPY_EN = {
    passenden Auffälligkeits-Schlüssel (siehe THERAPY.findings).
    Komma wird als Dezimaltrennzeichen akzeptiert.
    ------------------------------------------------------------ */
-const num = v => { const n=parseFloat(String(v).replace(',','.').trim()); return isNaN(n)?null:n; };
+const num = v => { const s=String(v).trim(); return /^\d+([.,]\d+)?$/.test(s) ? parseFloat(s.replace(',','.')) : null; };
 
 /* Umrechnung mg -> mmol (= 1/Molmasse) bzw. mg/dl -> mmol/l, zur Prüfung:
    Calcium 40,08 · Oxalat 88,02 · Zitrat (Zitronensäure) 192,12 · Harnsäure 168,11
@@ -1176,6 +1222,47 @@ const num = v => { const n=parseFloat(String(v).replace(',','.').trim()); return
    Die ev-Funktion erhält den bereits in die Leitlinien-Einheit (mmol bzw. pH)
    umgerechneten Wert. */
 const MG = {ca:1/40.08, ox:1/88.02, cit:1/192.12, hs:1/168.11, mg:1/24.305, cyst:1/240.30, cab:1/4.008};
+
+/* Auffälligkeiten, die sich gegenseitig ausschließen */
+const EXCLUSIVE = [['hcalc1','hcalc2'],['hyperur','hyperur2'],['low','high'],['infect','noinfect']];
+/* Auffälligkeiten, über die ein eingetragener Wert entscheidet */
+const VALUE_KEYS = {ca:['hcalc1','hcalc2'],cit:['hypocit'],ox:['hyperox'],hs:['hyperur','hyperur2'],mg:['hypomag'],ph:['highph','acid'],cab:['hcalciemia'],zy:['low','high']};
+
+/* ---------- Sicherheitsregeln für Medikamentenhinweise ---------- */
+const DRUG_RE = /zitrat|citrate|bikarbonat|bicarbonate|methioni|allopurinol|febuxostat|thiazid|magnesium \d|vitamin b6|tiopronin|ziel-ph|target ph/i;
+const PH_DRUG_RE = /zitrat|citrate|bikarbonat|bicarbonate|methioni/i;
+const SAFETY = {
+  kidney:{de:'Nierenschwäche oder andere Nierenerkrankung',en:'Reduced kidney function or another kidney disease'},
+  preg:{de:'Schwangerschaft oder Stillzeit',en:'Pregnancy or breastfeeding'},
+  minor:{de:'Alter unter 18 Jahren',en:'Age under 18'},
+  unsure:{de:'Ich bin unsicher',en:'I am not sure'}
+};
+function needsSafety(ctx){
+  const t=ctx.stone?THERAPY[ctx.stone]:null; if(!t) return false;
+  if(t.fixed && t.fixed.steps.some(s=>s.med && DRUG_RE.test(s.t))) return true;
+  return (t.findings||[]).some(f=>(ctx.findings||[]).includes(f.key) && (f.meds||[]).some(m=>DRUG_RE.test(m)));
+}
+function toPlan(ctx){ go(needsSafety(ctx)?'safety':'plan', ctx); }
+/* Entscheidet für Bildschirm UND Ausdruck, welche Medikamentenhinweise erscheinen */
+function medRules(chosen, safety){
+  const blocked=!!(safety&&safety.length);
+  const has=k=>(chosen||[]).includes(k);
+  const conflict=!blocked && has('highph') && (has('hcalc1')||has('hcalc2')||has('infect'));
+  const hide=x=> blocked ? DRUG_RE.test(x) : (conflict && PH_DRUG_RE.test(x));
+  let note=null;
+  if(blocked){
+    const named=safety.filter(k=>k!=='unsure').map(k=>L(SAFETY[k]));
+    note={h:L({de:'Medikamente bitte zuerst ärztlich klären',en:'Please clarify medication with a doctor first'}),
+      p:(named.length?L({de:'Ihre Angabe: ',en:'You stated: '})+named.join(', ')+'. ':L({de:'Sie sind unsicher, ob eine Nierenerkrankung, Schwangerschaft oder Stillzeit vorliegt. ',en:'You are not sure whether kidney disease, pregnancy or breastfeeding applies. '}))+
+        L({de:'Deshalb zeigen wir hier keine Medikamente an: Manche Mittel zur Steinvorbeugung sind dann nicht geeignet oder müssen anders dosiert werden. Stimmen Sie auch Trinkmenge und Ernährung ärztlich ab.',en:'We therefore show no medication here: some products for stone prevention are then unsuitable or need a different dose. Please also agree fluid intake and diet with your doctor.'})};
+  }else if(conflict){
+    note={h:L({de:'Ihre Befunde bitte ärztlich klären',en:'Please have your results clarified by a doctor'}),
+      p: has('infect') && !has('hcalc1') && !has('hcalc2')
+        ? L({de:'Bei einem Harnwegsinfekt muss zuerst der Infekt behandelt werden. Erst danach lässt sich der hohe Urin-pH beurteilen. Deshalb zeigen wir hier kein Mittel zum Ansäuern des Urins an.',en:'With a urinary infection, the infection must be treated first. Only then can the high urine pH be assessed. We therefore show no medication to acidify the urine here.'})
+        : L({de:'Ihre Befunde führen zu gegensätzlichen Empfehlungen: Ein Mittel würde den Urin-pH anheben, ein anderes ihn senken. Deshalb zeigen wir beide nicht an. Dahinter kann eine Übersäuerungsstörung der Niere (renal-tubuläre Azidose) stecken. Bitte lassen Sie das ärztlich abklären.',en:'Your results lead to opposing recommendations: one medication would raise the urine pH, another would lower it. We therefore show neither. An acid-balance disorder of the kidney (renal tubular acidosis) may be behind this. Please have this clarified by a doctor.'})};
+  }
+  return {note, hide, meds:f=>(f.meds||[]).filter(m=>!hide(m)), explain:f=>(f.explain && !hide(f.explain))?f.explain:''};
+}
 
 const INPUTS = {
   caox:[
@@ -1193,16 +1280,16 @@ const INPUTS = {
   caph:[
     {id:'ca', label:{de:'Kalzium im 24-Stunden-Urin',en:'Calcium in 24-hour urine'}, ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
       units:[{u:'mmol/24h',f:1,hint:{de:'Normal meist unter 5',en:'Normal usually under 5'}},{u:'mg/24h',f:MG.ca,hint:{de:'Normal meist unter ~200',en:'Normal usually under ~200'}}]},
-    {id:'ph', label:{de:'Urin-pH (höchster Tageswert)',en:'Urine pH (highest daily value)'}, ev:n=>n>5.8?['highph']:[],
-      units:[{u:'pH',f:1,hint:{de:'Auffällig ab 5,8',en:'Abnormal from 5.8'}}]},
+    {id:'ph', label:{de:'Urin-pH (niedrigster Wert im Tagesprofil)',en:'Urine pH (lowest value of the day profile)'}, ev:n=>n>5.8?['highph']:[],
+      units:[{u:'pH',f:1,hint:{de:'Auffällig, wenn alle Werte über 5,8 liegen',en:'Abnormal if all values are above 5.8'}}]},
     {id:'cab', label:{de:'Kalzium im Blut (Serum)',en:'Calcium in blood (serum)'}, ev:n=>n>2.6?['hcalciemia']:[],
       units:[{u:'mmol/l',f:1,hint:{de:'Erhöht über 2,6 (normal 2,2–2,6)',en:'Raised above 2.6 (normal 2.2–2.6)'}},{u:'mg/dl',f:MG.cab,hint:{de:'Erhöht über ~10,4 (normal 8,8–10,4)',en:'Raised above ~10.4 (normal 8.8–10.4)'}}]}
   ],
   caph_apatite:[
     {id:'ca', label:{de:'Kalzium im 24-Stunden-Urin',en:'Calcium in 24-hour urine'}, ev:n=>{ if(n>8)return['hcalc2']; if(n>=5)return['hcalc1']; return[];},
       units:[{u:'mmol/24h',f:1,hint:{de:'Normal meist unter 5',en:'Normal usually under 5'}},{u:'mg/24h',f:MG.ca,hint:{de:'Normal meist unter ~200',en:'Normal usually under ~200'}}]},
-    {id:'ph', label:{de:'Urin-pH (höchster Tageswert)',en:'Urine pH (highest daily value)'}, ev:n=>n>5.8?['highph']:[],
-      units:[{u:'pH',f:1,hint:{de:'Auffällig ab 5,8',en:'Abnormal from 5.8'}}]},
+    {id:'ph', label:{de:'Urin-pH (niedrigster Wert im Tagesprofil)',en:'Urine pH (lowest value of the day profile)'}, ev:n=>n>5.8?['highph']:[],
+      units:[{u:'pH',f:1,hint:{de:'Auffällig, wenn alle Werte über 5,8 liegen',en:'Abnormal if all values are above 5.8'}}]},
     {id:'cab', label:{de:'Kalzium im Blut (Serum)',en:'Calcium in blood (serum)'}, ev:n=>n>2.6?['hcalciemia']:[],
       units:[{u:'mmol/l',f:1,hint:{de:'Erhöht über 2,6 (normal 2,2–2,6)',en:'Raised above 2.6 (normal 2.2–2.6)'}},{u:'mg/dl',f:MG.cab,hint:{de:'Erhöht über ~10,4 (normal 8,8–10,4)',en:'Raised above ~10.4 (normal 8.8–10.4)'}}]}
   ],
@@ -1211,13 +1298,13 @@ const INPUTS = {
       units:[{u:'mmol/24h',f:1,hint:{de:'Auffällig ab 8',en:'Abnormal from 8'}},{u:'mg/24h',f:MG.ca,hint:{de:'Auffällig ab ~320',en:'Abnormal from ~320'}}]}
   ],
   uric:[
-    {id:'ph', label:{de:'Urin-pH (niedrigster Tageswert)',en:'Urine pH (lowest daily value)'}, ev:n=>n<5.8?['acid']:[],
-      units:[{u:'pH',f:1,hint:{de:'Zu sauer unter 5,8',en:'Too acidic under 5.8'}}]},
+    {id:'ph', label:{de:'Urin-pH (höchster Wert im Tagesprofil)',en:'Urine pH (highest value of the day profile)'}, ev:n=>n<5.8?['acid']:[],
+      units:[{u:'pH',f:1,hint:{de:'Zu sauer, wenn alle Werte unter 5,8 liegen',en:'Too acidic if all values are below 5.8'}}]},
     {id:'hs', label:{de:'Harnsäure im 24-Stunden-Urin',en:'Uric acid in 24-hour urine'}, ev:n=>n>4?['hyperur']:[],
       units:[{u:'mmol/24h',f:1,hint:{de:'Zu viel ab 4',en:'Too much from 4'}},{u:'mg/24h',f:MG.hs,hint:{de:'Zu viel ab ~670',en:'Too much from ~670'}}]}
   ],
   amur:[
-    {id:'ph', label:{de:'Urin-pH',en:'Urine pH'}, ev:n=>n>6.5?['noinfect']:[],
+    {id:'ph', label:{de:'Urin-pH',en:'Urine pH'}, ev:()=>[], msg:n=>n>6.5?{de:'Ihr Urin-pH ist hoch. Bitte wählen Sie unten aus, ob ein Harnwegsinfekt nachgewiesen oder ausgeschlossen wurde.',en:'Your urine pH is high. Please select below whether a urinary infection was detected or excluded.'}:null,
       units:[{u:'pH',f:1,hint:{de:'Hoch ab 6,5',en:'High from 6.5'}}]},
     {id:'hs', label:{de:'Harnsäure im 24-Stunden-Urin',en:'Uric acid in 24-hour urine'}, ev:n=>n>4?['hyperur']:[],
       units:[{u:'mmol/24h',f:1,hint:{de:'Zu viel ab 4',en:'Too much from 4'}},{u:'mg/24h',f:MG.hs,hint:{de:'Zu viel ab ~670',en:'Too much from ~670'}}]}
@@ -1302,11 +1389,11 @@ SCREENS.intro = {
     why.innerHTML = L({de:`
       <h4>💪 Warum sich Vorbeugung lohnt</h4>
       <p style="margin:0 0 6px">Nierensteine kommen häufig wieder: Ohne Vorbeugung erleidet <strong>bis zu jede zweite Person</strong> innerhalb einiger Jahre erneut einen Stein.</p>
-      <p style="margin:0">Die gute Nachricht: <strong>Das haben Sie zu einem großen Teil selbst in der Hand.</strong> Mit ein paar Gewohnheiten – allen voran genug trinken – lässt sich das Risiko deutlich senken. Dieser Leitfaden zeigt Ihnen, welche Schritte bei Ihnen am meisten bringen.</p>`,
+      <p style="margin:0">Die gute Nachricht: <strong>Sie können selbst etwas dagegen tun.</strong> Mit ein paar Gewohnheiten – allen voran genug trinken – können Sie das Risiko senken. Dieser Leitfaden zeigt Ihnen, welche Schritte bei Ihnen am meisten bringen.</p>`,
       en:`
       <h4>💪 Why prevention is worth it</h4>
       <p style="margin:0 0 6px">Kidney stones often come back: without prevention, <strong>up to one in two people</strong> has another stone within a few years.</p>
-      <p style="margin:0">The good news: <strong>much of this is in your own hands.</strong> With a few habits – above all drinking enough – the risk can be clearly reduced. This guide shows you which steps help you most.</p>`});
+      <p style="margin:0">The good news: <strong>you can do something about it yourself.</strong> With a few habits – above all drinking enough – you can lower the risk. This guide shows you which steps help you most.</p>`});
     c.appendChild(why);
 
     const note=el('div','note water');
@@ -1489,7 +1576,7 @@ SCREENS.stoneKnown = {
       o.onclick=()=>{
         state.stone=s.key;
         if(s.key==='rare'){ go('plan',{stone:'rare'}); }      // keine Befunde auswählbar
-        else if(s.key==='stru'){ go('plan',{stone:'stru'}); }  // feste Empfehlungen, nichts auszuwählen
+        else if(s.key==='stru'){ toPlan({stone:'stru'}); }  // feste Empfehlungen, nichts auszuwählen
         else if(s.key==='caph'){ go('caphType'); }               // Unterart-Abfrage
         else { go('diag',{stone:s.key}); }
       };
@@ -1555,7 +1642,7 @@ SCREENS.diag = {
     oy.onclick=()=>go('findings',{stone});
     const on=el('button','opt radio');
     on.innerHTML='<span class="tick"></span><span class="label">'+L({de:'Nein, noch nicht',en:'No, not yet'})+'<span class="sub">'+L({de:'Sie erhalten die allgemeinen Empfehlungen für Ihre Steinart',en:'You will get the general recommendations for your stone type'})+'</span></span>';
-    on.onclick=()=>go('plan',{stone, noDiag:true});
+    on.onclick=()=>toPlan({stone, noDiag:true});
     opts.appendChild(oy); opts.appendChild(on);
     c.appendChild(opts);
   }
@@ -1577,19 +1664,25 @@ SCREENS.findings = {
 
     const chosen=new Set();
 
-    // Auswahl-Markierung (von Scanner UND Werteingabe genutzt)
-    window.__markFinding=(key)=>{
+    // Auswahl-Markierung (von Werteingabe UND Handauswahl genutzt)
+    const setFinding=(key,on)=>{
       const o=c.querySelector(`.opt[data-key="${key}"]`);
-      if(o && !chosen.has(key)){chosen.add(key);o.classList.add('sel');update();}
-      return !!o;
+      if(!o) return false;
+      if(on){
+        EXCLUSIVE.filter(g=>g.includes(key)).forEach(g=>g.forEach(k=>{ if(k!==key) setFinding(k,false); }));
+        chosen.add(key); o.classList.add('sel');
+      }else{ chosen.delete(key); o.classList.remove('sel'); }
+      update();
+      return true;
     };
+    let manual=null;
 
     if(stone!=='rare'){
       if(showScanner){
-        buildScanner(c, stone, chosen);
+        buildScanner(c, stone, ()=>manual);
         c.appendChild(el('hr','soft'));
       }
-      buildManualEntry(c, stone);
+      manual=buildManualEntry(c, stone, chosen, setFinding);
       c.appendChild(el('hr','soft'));
     }
 
@@ -1601,9 +1694,7 @@ SCREENS.findings = {
         o.dataset.key=f.key;
         o.innerHTML=`<span class="tick"></span><span class="label">${f.label}</span>`;
         o.onclick=()=>{
-          if(chosen.has(f.key)){chosen.delete(f.key);o.classList.remove('sel');}
-          else{chosen.add(f.key);o.classList.add('sel');}
-          update();
+          setFinding(f.key, !chosen.has(f.key));
         };
         opts.appendChild(o);
       });
@@ -1613,8 +1704,10 @@ SCREENS.findings = {
     const row=el('div','row');
     const next=el('button','btn btn-primary',L({de:'Empfehlungen anzeigen →',en:'Show recommendations →'}));
     const skip=el('button','btn btn-ghost',L({de:'Keine Auffälligkeiten / überspringen',en:'No abnormalities / skip'}));
-    next.onclick=()=>go('plan',{stone, findings:[...chosen]});
-    skip.onclick=()=>go('plan',{stone, findings:[]});
+    // Eingetragene, aber noch nicht ausgewertete Werte dürfen nicht unbemerkt verloren gehen
+    const pending=()=>{ if(manual && manual.pending()){ manual.evaluate(true); return true; } return false; };
+    next.onclick=()=>{ if(!pending()) toPlan({stone, findings:[...chosen]}); };
+    skip.onclick=()=>{ if(!pending()) toPlan({stone, findings:[]}); };
     function update(){
       next.style.display = chosen.size? '':'none';
       skip.style.display = chosen.size? 'none':'';
@@ -1625,11 +1718,46 @@ SCREENS.findings = {
   }
 };
 
+/* ---------- 3c. Sicherheitsfrage vor Medikamentenhinweisen ---------- */
+SCREENS.safety = {
+  crumb:'Rückfrage',
+  view(ctx){
+    const c=card();
+    c.appendChild(el('p','eyebrow',L({de:'🛡️ Kurze Rückfrage',en:'🛡️ Quick check'})));
+    c.appendChild(el('h2','q',L({de:'Trifft einer dieser Punkte auf Sie zu?',en:'Does any of these apply to you?'})));
+    c.appendChild(el('p','lead',L({de:'Dann sind manche Medikamente zur Steinvorbeugung nicht geeignet. Mehrfachauswahl möglich.',en:'If so, some medications for stone prevention are not suitable. Multiple selections possible.'})));
+    const sel=new Set();
+    const opts=el('div','opts');
+    Object.keys(SAFETY).forEach(k=>{
+      const o=el('button','opt'); o.dataset.key=k;
+      o.innerHTML=`<span class="tick"></span><span class="label">${L(SAFETY[k])}</span>`;
+      o.onclick=()=>{ if(sel.has(k)){sel.delete(k);o.classList.remove('sel');}else{sel.add(k);o.classList.add('sel');} update(); };
+      opts.appendChild(o);
+    });
+    c.appendChild(opts);
+    const row=el('div','row');
+    const none=el('button','btn btn-ghost',L({de:'Nichts davon trifft zu',en:'None of these apply'}));
+    const next=el('button','btn btn-primary',L({de:'Weiter →',en:'Continue →'}));
+    none.onclick=()=>go('plan',Object.assign({},ctx,{safety:[]}));
+    next.onclick=()=>go('plan',Object.assign({},ctx,{safety:[...sel]}));
+    function update(){ next.style.display=sel.size?'':'none'; none.style.display=sel.size?'none':''; }
+    row.appendChild(none); row.appendChild(el('div','spacer')); row.appendChild(next);
+    c.appendChild(row); update();
+  }
+};
+
 /* ---------- 4. Ergebnis: steinspezifische Empfehlungen ---------- */
 /* ---------- 4. Ihr Plan: Steinart + Allgemein + Nachsorge (eine Seite) ---------- */
 function planStoneContent(c, ctx, t){
   c.appendChild(el('p','plan-stone',L({de:'Ihre Steinart: ',en:'Your stone type: '})+gloss(t.title)));
   if(t.intro) c.appendChild(el('p','lead',gloss(t.intro)));
+  const chosen = ctx.findings||[];
+  const rules = medRules(chosen, ctx.safety);
+  if(rules.note){
+    const sn=el('div','note amber');
+    sn.innerHTML=`<h4>${escapeHtml(rules.note.h)}</h4><p>${escapeHtml(rules.note.p)}</p>`;
+    c.appendChild(sn);
+  }
   if(t.preNote){
     const pn=el('div','note water');
     pn.innerHTML=`<h4>🔬 ${gloss(t.preNote.title)}</h4><p>${gloss(t.preNote.body)}</p>`;
@@ -1642,6 +1770,7 @@ function planStoneContent(c, ctx, t){
   }
   if(t.fixed){
     t.fixed.steps.forEach(s=>{
+      if(s.med && rules.hide(s.t)) return;
       const r=el('div','rec');
       r.innerHTML=`<h4>${gloss(s.h)}</h4><p>${gloss(s.t)}</p>`;
       if(s.med) r.appendChild(medFlag());
@@ -1653,7 +1782,6 @@ function planStoneContent(c, ctx, t){
     n.innerHTML=L({de:'<h4>Bitte ärztlich abklären</h4><p>Seltene Steinarten brauchen eine individuelle Abklärung und Behandlung. Bitte besprechen Sie das Vorgehen persönlich mit Ihrer Urologin oder Ihrem Urologen. Die <strong>allgemeinen Maßnahmen</strong> im nächsten Abschnitt gelten aber auch für Sie.</p>',en:'<h4>Please clarify with a doctor</h4><p>Rare stone types need individual work-up and treatment. Please discuss the approach in person with your urologist. The <strong>general measures</strong> in the next section apply to you as well.</p>'});
     c.appendChild(n);
   }
-  const chosen = ctx.findings||[];
   if(t.findings){
     if(chosen.length){
       chosen.forEach(k=>{
@@ -1661,15 +1789,16 @@ function planStoneContent(c, ctx, t){
         if(!f) return;
         const r=el('div','rec');
         let html=`<span class="finding">${L({de:'Auffälligkeit',en:'Abnormality'})}</span><h4>${gloss(f.label)}</h4>`;
-        if(f.explain) html+=`<p>${gloss(f.explain)}</p>`;
+        if(rules.explain(f)) html+=`<p>${gloss(f.explain)}</p>`;
         r.innerHTML=html;
         if(f.diet && f.diet.length){
           const d=el('div'); d.innerHTML=f.diet.map(x=>`<span class="pill diet">${gloss(x)}</span>`).join('');
           r.appendChild(d);
         }
-        if(f.meds && f.meds.length){
+        const meds=rules.meds(f);
+        if(meds.length){
           const m=el('div'); m.style.marginTop='4px';
-          m.innerHTML=f.meds.map(x=>`<span class="pill">${gloss(x)}</span>`).join('');
+          m.innerHTML=meds.map(x=>`<span class="pill">${gloss(x)}</span>`).join('');
           r.appendChild(m);
           r.appendChild(medFlag());
         }
@@ -1722,7 +1851,7 @@ SCREENS.plan = {
     glossReset();
     const stone=ctx.stone; const t=stone?THERAPY[stone]:null;
     // Auswahl für die PDF-Zusammenfassung merken
-    state.stone=stone||null; state.findings=ctx.findings||[]; state.unknown=!!ctx.unknown; state.noDiag=!!ctx.noDiag;
+    state.stone=stone||null; state.findings=ctx.findings||[]; state.unknown=!!ctx.unknown; state.noDiag=!!ctx.noDiag; state.safety=ctx.safety||[];
     const c=card();
     c.appendChild(el('p','eyebrow',L({de:'✅ Ihr Plan',en:'✅ Your plan'})));
     c.appendChild(el('h2','q',L({de:'Ihr persönlicher Plan zur Vorbeugung',en:'Your personal prevention plan'})));
@@ -1758,17 +1887,17 @@ const GENERAL_MEASURES_DE=[
   {h:'💧 Trinken',items:[
     '<strong>2,5–3 Liter pro Tag</strong> trinken (Ziel: 2–2,5 Liter Urin täglich)',
     'gleichmäßig über den Tag und auch abends verteilen',
-    'am besten harnneutrale Getränke (z. B. Wasser, Kräutertee)',
+    'am besten Wasser oder ungesüßter Kräutertee',
     'gezuckerte Softdrinks meiden – sie erhöhen das Steinrisiko',
     'bei Herz- oder Nierenerkrankung: Trinkmenge ärztlich abstimmen']},
   {h:'🥗 Ernährung',items:[
-    'ausgewogen und ballaststoffreich essen (viel Obst, Gemüse, Vollkorn)',
-    'Oxalatreiche Lebensmittel eher reduzieren (z. B. Spinat, Rhabarber, Rote Bete oder Nüsse)',
-    'normale Kalziumzufuhr (1–1,2 g/Tag) – Kalzium <em>nicht</em> stark einschränken',
+    'ausgewogen essen, mit viel Obst, Gemüse und Vollkorn',
+    'weniger essen, was viel Oxalat enthält (z. B. Spinat, Rhabarber, Rote Bete oder Nüsse)',
+    'normal viel Kalzium essen (1–1,2 g/Tag), <em>nicht</em> stark darauf verzichten',
     'wenig Kochsalz (unter 6 g/Tag)',
     'Eiweiß in Maßen (ca. 0,8–1,0 g pro kg Körpergewicht/Tag)']},
   {h:'🏃 Lebensstil',items:[
-    'regelmäßig körperlich aktiv sein',
+    'sich regelmäßig bewegen',
     'auf ein gesundes Körpergewicht achten',
     'Stress begrenzen']}
 ];
@@ -1776,31 +1905,31 @@ const GENERAL_MEASURES_EN=[
   {h:'💧 Fluids',items:[
     'drink <strong>2.5–3 litres per day</strong> (goal: 2–2.5 litres of urine daily)',
     'spread evenly across the day and in the evening too',
-    'ideally pH-neutral drinks (e.g. water, herbal tea)',
+    'ideally water or unsweetened herbal tea',
     'avoid sugary soft drinks – they raise the stone risk',
     'with heart or kidney disease: agree the fluid amount with your doctor']},
   {h:'🥗 Diet',items:[
-    'eat a balanced, fibre-rich diet (plenty of fruit, vegetables, whole grains)',
-    'rather reduce oxalate-rich foods (e.g. spinach, rhubarb, beetroot or nuts)',
-    'normal calcium intake (1–1.2 g/day) – do <em>not</em> strongly restrict calcium',
+    'eat a balanced diet with plenty of fruit, vegetables and whole grains',
+    'eat less of what contains a lot of oxalate (e.g. spinach, rhubarb, beetroot or nuts)',
+    'eat a normal amount of calcium (1–1.2 g/day), do <em>not</em> cut it out',
     'little table salt (under 6 g/day)',
     'protein in moderation (approx. 0.8–1.0 g per kg body weight/day)']},
   {h:'🏃 Lifestyle',items:[
-    'be physically active regularly',
+    'exercise regularly',
     'aim for a healthy body weight',
     'limit stress']}
 ];
 const FOLLOWUP_RECS_DE=[
-  {h:'Kontrolle nach der Steinbehandlung',t:'Sind Sie nach der Behandlung beschwerdefrei, genügt in der Regel eine Ultraschalluntersuchung innerhalb der ersten <strong>drei Monate</strong>.'},
-  {h:'Genauere Abklärung bei Bedarf',t:'Gibt es Hinweise auf zurückgebliebene Steinreste oder haben Sie Beschwerden, lässt sich mit einer strahlungsarmen Computertomografie (Low-Dose-CT) zuverlässig prüfen, ob Sie steinfrei sind.'}
+  {h:'Kontrolle nach der Steinbehandlung',t:'Haben Sie nach der Behandlung keine Beschwerden? Dann reicht meist ein Ultraschall in den ersten <strong>drei Monaten</strong>.'},
+  {h:'Genauere Abklärung bei Bedarf',t:'Haben Sie Beschwerden oder sind vielleicht noch Steinreste da? Dann kann ein CT mit wenig Strahlung (Low-Dose-CT) zuverlässig zeigen, ob Sie steinfrei sind.'}
 ];
 const FOLLOWUP_RECS_EN=[
-  {h:'Check-up after stone treatment',t:'If you are free of symptoms after treatment, an ultrasound examination within the first <strong>three months</strong> is usually sufficient.'},
-  {h:'More detailed work-up if needed',t:'If there are signs of residual stone fragments or you have symptoms, a low-radiation computed tomography (low-dose CT) can reliably check whether you are stone-free.'}
+  {h:'Check-up after stone treatment',t:'No symptoms after treatment? Then an ultrasound within the first <strong>three months</strong> is usually enough.'},
+  {h:'More detailed work-up if needed',t:'Do you have symptoms, or could some stone fragments be left? Then a CT scan with little radiation (low-dose CT) can reliably show whether you are stone-free.'}
 ];
 const FRAGMENTS_DE={
   title:'Restfragmente nach der Steinentfernung',
-  intro:'Nach einer Steinentfernung können kleine Bruchstücke (Restfragmente) zurückbleiben. Sie können Ausgangspunkt für neue Steine sein, Harnwegsinfekte begünstigen oder – wenn sie sich lösen – eine Kolik auslösen. Wie damit umgegangen wird, richtet sich nach ihrer Größe:',
+  intro:'Nach der Behandlung können kleine Reste vom Stein zurückbleiben (Restfragmente). Daraus können neue Steine entstehen. Die Reste können auch Infekte fördern oder eine Kolik auslösen. Was dann zu tun ist, hängt von der Größe ab:',
   sizes:[
     {badge:'≤ 4 mm',t:'Mit Beschwerden: <strong>aktive Entfernung</strong>. Ohne Beschwerden: regelmäßige <strong>Kontrolle</strong>.'},
     {badge:'> 4 mm',t:'Meist <strong>aktive Entfernung</strong> – auch dann, wenn Sie keine Beschwerden haben.'}
@@ -1808,14 +1937,14 @@ const FRAGMENTS_DE={
 };
 const FRAGMENTS_EN={
   title:'Residual fragments after stone removal',
-  intro:'After stone removal, small fragments (residual fragments) can remain. They can be a starting point for new stones, favour urinary infections or – if they dislodge – trigger a colic. How they are handled depends on their size:',
+  intro:'After treatment, small pieces of the stone can remain (residual fragments). New stones can form from them. They can also promote infections or trigger a colic. What to do depends on their size:',
   sizes:[
     {badge:'≤ 4 mm',t:'With symptoms: <strong>active removal</strong>. Without symptoms: a regular <strong>check-up</strong>.'},
     {badge:'> 4 mm',t:'Usually <strong>active removal</strong> – even if you have no symptoms.'}
   ]
 };
-const FOLLOWUP_TIP_DE='Restfragmente gehen nicht immer von selbst ab. Je nach Steinart und Größe benötigt ein Teil der Betroffenen innerhalb einiger Jahre eine erneute Behandlung – regelmäßige Kontrollen erkennen das rechtzeitig.';
-const FOLLOWUP_TIP_EN='Residual fragments do not always pass on their own. Depending on stone type and size, some people need another treatment within a few years – regular check-ups detect this in good time.';
+const FOLLOWUP_TIP_DE='Solche Reste gehen nicht immer von selbst ab. Manche Menschen brauchen in den nächsten Jahren eine weitere Behandlung. Das hängt von Steinart und Größe ab. Regelmäßige Kontrollen zeigen es rechtzeitig.';
+const FOLLOWUP_TIP_EN='Such pieces do not always pass on their own. Some people need another treatment in the next few years. This depends on stone type and size. Regular check-ups show it in good time.';
 
 /* ---------- Mythen-Check ("Stimmt das?") ---------- */
 SCREENS.myths = {
@@ -1902,7 +2031,7 @@ SCREENS.finish = {
     c.appendChild(n);
 
     const ok=el('div','note ok');
-    ok.innerHTML=L({de:'<h4>Sie haben es geschafft 👍</h4><p>Mit den richtigen Gewohnheiten – allen voran viel Trinken – lässt sich das Risiko für neue Steine spürbar senken. Bleiben Sie dran.</p>',en:'<h4>You made it 👍</h4><p>With the right habits – above all drinking plenty – the risk of new stones can be noticeably reduced. Keep it up.</p>'});
+    ok.innerHTML=L({de:'<h4>Sie haben es geschafft 👍</h4><p>Mit den richtigen Gewohnheiten – allen voran viel Trinken – können Sie das Risiko für neue Steine senken. Bleiben Sie dran.</p>',en:'<h4>You made it 👍</h4><p>With the right habits – above all drinking plenty – you can lower the risk of new stones. Keep it up.</p>'});
     c.appendChild(ok);
 
     /* Persönlicher Plan zur Steinvorbeugung (optional ausfüllbar, nur für den Ausdruck) */
@@ -1972,25 +2101,29 @@ function buildPrintSummary(){
 
   // Steinspezifische Empfehlungen
   h+=`<h2>${en?'Prevention recommendations':'Empfehlungen zur Vorbeugung'}</h2>`;
+  const chosen=state.findings||[];
+  const rules=medRules(chosen, state.safety);
+  if(t && rules.note) h+=`<div class="ph-note"><strong>${esc(rules.note.h)}:</strong> ${esc(rules.note.p)}</div>`;
   if(t && t.preNote){
     h+=`<div class="ph-block"><h3>${esc(t.preNote.title)}</h3><p>${stripTags(t.preNote.body)}</p></div>`;
   }
   if(t && t.fixed){
     t.fixed.steps.forEach(s=>{
+      if(s.med && rules.hide(s.t)) return;
       h+=`<div class="ph-block"><h3>${esc(s.h)}</h3><p>${stripTags(s.t)}</p>`;
       if(s.med) h+=`<p class="ph-med">${rx}</p>`;
       h+=`</div>`;
     });
   }
-  const chosen=state.findings||[];
   if(t && t.findings && chosen.length){
     chosen.forEach(k=>{
       const f=t.findings.find(x=>x.key===k); if(!f) return;
       h+=`<div class="ph-block"><h3>${esc(f.label)}</h3>`;
-      if(f.explain) h+=`<p>${stripTags(f.explain)}</p>`;
+      if(rules.explain(f)) h+=`<p>${stripTags(f.explain)}</p>`;
       if(f.diet && f.diet.length) h+=`<p>${en?'Diet/lifestyle: ':'Ernährung/Lebensstil: '}${f.diet.map(x=>'<span class="ph-tag">'+stripTags(x)+'</span>').join('')}</p>`;
-      if(f.meds && f.meds.length){
-        h+=`<p>${en?'Possible medication: ':'Mögliche Medikamente: '}${f.meds.map(x=>'<span class="ph-tag">'+stripTags(x)+'</span>').join('')}</p>`;
+      const meds=rules.meds(f);
+      if(meds.length){
+        h+=`<p>${en?'Possible medication: ':'Mögliche Medikamente: '}${meds.map(x=>'<span class="ph-tag">'+stripTags(x)+'</span>').join('')}</p>`;
         h+=`<p class="ph-med">${rx}</p>`;
       }
       if(f.lab) h+=`<p>${stripTags(f.lab)}</p>`;
@@ -2042,9 +2175,11 @@ function medFlag(){
 }
 
 /* ---------- Werte von Hand eintragen ---------- */
-function buildManualEntry(parent, stone){
+function buildManualEntry(parent, stone, chosen, setFinding){
   const params = INPUTS[stone];
-  if(!params || !params.length) return;
+  if(!params || !params.length) return null;
+  const autoMarked=new Set();   // von einer früheren Auswertung gesetzt
+  let dirty=false;
 
   const box=el('div','note water');
   box.innerHTML=L({de:'<h4>✏️ Werte selbst eintragen</h4>'+
@@ -2072,14 +2207,15 @@ function buildManualEntry(parent, stone){
       sel=el('select','unit-select');
       p.units.forEach((u,i)=>{ const o=el('option'); o.value=String(i); o.textContent=u.u; sel.appendChild(o); });
       sel.setAttribute('aria-label',L({de:'Einheit für ',en:'Unit for '})+plabel);
-      sel.onchange=()=>{ hintSpan.textContent='· '+L(p.units[+sel.value].hint); };
+      sel.onchange=()=>{ dirty=true; hintSpan.textContent='· '+L(p.units[+sel.value].hint); };
       inWrap.appendChild(sel);
     }else{
       inWrap.appendChild(el('span','unit',p.units[0].u));
     }
     f.appendChild(lab); f.appendChild(inWrap);
     wrap.appendChild(f);
-    fields[p.id]={inp, unit:()=> p.units[sel?+sel.value:0]};
+    inp.oninput=()=>{ dirty=true; f.classList.remove('from-scan'); };
+    fields[p.id]={inp, sel, box:f, unit:()=> p.units[sel?+sel.value:0]};
   });
   parent.appendChild(wrap);
 
@@ -2088,9 +2224,13 @@ function buildManualEntry(parent, stone){
 
   const row=el('div','row'); row.style.marginTop='14px';
   const btn=el('button','btn btn-ghost',L({de:'Werte auswerten',en:'Evaluate values'}));
-  btn.onclick=()=>{
+  function evaluate(scroll){
+    dirty=false;
     const en=(LANG==='en');
+    // alte automatische Markierungen immer zuerst zurücknehmen
+    autoMarked.forEach(k=>setFinding(k,false)); autoMarked.clear();
     const matched=new Set();
+    const messages=[];
     const entered=[];
     const warnings=[];
     params.forEach(p=>{
@@ -2100,7 +2240,7 @@ function buildManualEntry(parent, stone){
       const u=rec.unit();
       const n=num(raw);
       if(n==null){ warnings.push(en?`„${raw}" in „${plabel}" is not a valid number.`:`„${raw}" bei „${plabel}" ist keine gültige Zahl.`); return; }
-      if(n<0){ warnings.push(en?`${plabel}: Please enter a value without a minus sign.`:`${plabel}: Bitte einen Wert ohne Minus eingeben.`); return; }
+      if(/^mg/.test(u.u) && /^\d{1,3}\.\d{3}$/.test(raw)){ warnings.push(en?`${plabel}: Is „${raw}" meant as thousands? Please enter it without the separator (e.g. 1200).`:`${plabel}: Ist „${raw}" als Tausenderzahl gemeint? Bitte ohne Punkt eingeben (z. B. 1200).`); return; }
       if(u.u==='pH'){
         if(n<3 || n>9){ warnings.push(en?`${plabel}: „${raw}" – the urine pH is normally between about 4.5 and 8. Please check (e.g. 5.8 instead of 58).`:`${plabel}: „${raw}" – der Urin-pH liegt normalerweise zwischen etwa 4,5 und 8. Bitte prüfen (z. B. 5,8 statt 58).`); return; }
       } else {
@@ -2111,7 +2251,10 @@ function buildManualEntry(parent, stone){
       }
       const canonical=n*u.f;
       entered.push(`${plabel}: ${raw} ${u.u==='pH'?'':u.u}`.trim());
-      p.ev(canonical).forEach(k=>matched.add(k));
+      const bloodToo=p.id==='hs' && chosen.has('hyperur2');   // Blutwert wurde von Hand angegeben
+      (VALUE_KEYS[p.id]||[]).forEach(k=>setFinding(k,false));
+      p.ev(canonical).forEach(k=>matched.add(k==='hyperur' && bloodToo ? 'hyperur2' : k));
+      const m=p.msg && p.msg(canonical); if(m) messages.push(L(m));
     });
 
     let warnHtml='';
@@ -2120,15 +2263,17 @@ function buildManualEntry(parent, stone){
         '<ul style="margin:6px 0 0;padding-left:18px;font-size:.9rem">'+
         warnings.map(w=>`<li>${escapeHtml(w)}</li>`).join('')+'</ul></div>';
     }
+    const show=()=>{ if(scroll) result.scrollIntoView({behavior:'smooth',block:'center'}); };
     if(entered.length===0){
       result.innerHTML=warnHtml+'<div class="note amber" style="margin:0"><h4>'+(en?'No usable values':'Keine auswertbaren Werte')+'</h4>'+
         '<p style="margin:0;font-size:.9rem">'+(en?'Please enter at least one valid value or select the abnormalities below by hand.':'Bitte tragen Sie mindestens einen gültigen Wert ein oder wählen Sie die Auffälligkeiten weiter unten von Hand aus.')+'</p></div>';
-      return;
+      show(); return;
     }
     const t=THERAPY[stone];
     const marked=[];
     matched.forEach(k=>{
-      if(window.__markFinding && window.__markFinding(k)){
+      if(setFinding(k,true)){
+        autoMarked.add(k);
         const f=(t.findings||[]).find(x=>x.key===k);
         if(f) marked.push(f.label);
       }
@@ -2139,23 +2284,50 @@ function buildManualEntry(parent, stone){
     if(marked.length){
       html+='<p style="font-size:.92rem;margin:0"><strong class="key">'+(en?'Marked from this:':'Daraus markiert:')+'</strong> '+
         marked.map(m=>`<span class="pill lab">${escapeHtml(m)}</span>`).join(' ')+'</p>';
-    }else{
-      html+='<p style="font-size:.92rem;margin:0">'+(en?'The entered values are within the normal range. The general measures are therefore the main focus for you.':'Die eingetragenen Werte liegen im unauffälligen Bereich. Für Sie stehen damit die allgemeinen Maßnahmen im Vordergrund.')+'</p>';
+    }else if(!messages.length){
+      const all=entered.length===params.length;
+      html+='<p style="font-size:.92rem;margin:0">'+(all
+        ?(en?'The values entered here are unremarkable.':'Die hier eingetragenen Werte sind unauffällig.')
+        :entered.length===1
+        ?(en?'The value entered is unremarkable. Other values were not checked.':'Der eingetragene Wert ist unauffällig. Andere Werte wurden nicht geprüft.')
+        :(en?'The values entered are unremarkable. Other values were not checked.':'Die eingetragenen Werte sind unauffällig. Andere Werte wurden nicht geprüft.'))+'</p>';
     }
+    messages.forEach(m=>{ html+=`<p style="font-size:.92rem;margin:6px 0 0"><strong>${escapeHtml(m)}</strong></p>`; });
+    if(scroll) html+='<p style="font-size:.92rem;margin:8px 0 0"><strong>'+(en?'Please check this result, then continue at the bottom of the page.':'Bitte prüfen Sie dieses Ergebnis und gehen Sie dann unten auf der Seite weiter.')+'</strong></p>';
     html+='<div class="hint-note">'+(en?'This assessment is only an orientation based on the thresholds. Please have your values checked by a doctor.':'Diese Einschätzung ist nur eine Orientierung anhand der Grenzwerte. Bitte lassen Sie Ihre Werte ärztlich prüfen.')+'</div></div>';
-    result.innerHTML=html;
-  };
+    result.innerHTML=html; show();
+  }
+  btn.onclick=()=>evaluate(false);
   row.appendChild(btn); row.appendChild(el('div','spacer'));
   parent.appendChild(row);
+  return {
+    pending:()=>dirty && (autoMarked.size>0 || params.some(p=>fields[p.id].inp.value.trim()!=='')),
+    evaluate,
+    // Vom Foto gelesene Werte nur eintragen – ausgewertet wird erst nach Prüfung durch den Nutzer
+    fill(values){
+      const done=[], open=[];
+      (values||[]).forEach(v=>{
+        const p=params.find(x=>x.id===v.id); const raw=String(v.wert==null?'':v.wert).trim();
+        const ui=p?p.units.findIndex(u=>u.u.toLowerCase()===String(v.einheit||'').trim().toLowerCase()):-1;
+        if(!p || ui<0 || num(raw)==null || done.some(d=>d.id===p.id)){ open.push(v); return; }
+        const fd=fields[p.id];
+        if(fd.sel){ fd.sel.value=String(ui); fd.sel.onchange(); }
+        fd.inp.value=LANG==='en'?raw:raw.replace('.',','); fd.box.classList.add('from-scan'); dirty=true;
+        done.push({id:p.id,label:L(p.label),wert:fd.inp.value,einheit:p.units[ui].u});
+      });
+      return {done,open};
+    },
+    focus(){ wrap.scrollIntoView({behavior:'smooth',block:'center'}); }
+  };
 }
 
-function buildScanner(parent, stone, chosen){
+function buildScanner(parent, stone, getManual){
   const en=(LANG==='en');
   const box=el('div','note water');
   box.innerHTML=L({de:'<h4>📷 Befunde fotografieren (automatische Auswertung)</h4>'+
-    '<p style="font-size:.9rem;margin:0 0 6px">Fotografieren Sie Ihren <strong>24-Stunden-Sammelurin-Befund, Laborbefund, die Steinanalyse oder den Arztbrief</strong>. Die App liest die Werte und schlägt passende Auffälligkeiten vor.</p>',
+    '<p style="font-size:.9rem;margin:0 0 6px">Fotografieren Sie Ihren <strong>24-Stunden-Sammelurin-Befund, Laborbefund, die Steinanalyse oder den Arztbrief</strong>. Die App liest die Werte aus und trägt sie unten ein. Bitte prüfen Sie jeden Wert.</p>',
     en:'<h4>📷 Photograph your reports (automatic analysis)</h4>'+
-    '<p style="font-size:.9rem;margin:0 0 6px">Photograph your <strong>24-hour urine report, lab report, stone analysis or discharge letter</strong>. The app reads the values and suggests matching abnormalities.</p>'});
+    '<p style="font-size:.9rem;margin:0 0 6px">Photograph your <strong>24-hour urine report, lab report, stone analysis or discharge letter</strong>. The app reads the values and enters them below. Please check every value.</p>'});
   parent.appendChild(box);
 
   const disc=el('p','scan-disc', L({
@@ -2204,24 +2376,24 @@ function buildScanner(parent, stone, chosen){
   async function runAnalysis(){
     result.innerHTML='<div class="rec"><span class="spinner"></span>'+L({de:'Die Befunde werden ausgewertet …',en:'Analysing your reports …'})+'</div>';
     try{
-      const findingsList = (THERAPY[stone].findings||[]).map(f=>`- "${f.key}": ${f.label}`).join('\n');
-      const sys = (LANG==='en'
-        ? `You are a medical assistant that evaluates laboratory reports for urinary-stone prevention. The patient's stone type is "${THERAPY[stone].title}". `+
-          `Analyse the images (24-hour urine, lab report, stone analysis or discharge letter). The reports may be written in German or English. `+
-          `Map detected abnormalities to the following predefined categories:\n${findingsList}\n\n`+
-          `Respond ONLY with valid JSON without markdown, in the following format:\n`+
-          `{"erkannt": true/false, "befundtyp":"short label", "werte":[{"name":"parameter","wert":"value with unit","bewertung":"normal/high/low"}], "kategorien":["key1","key2"], "hinweis":"one short sentence a patient can understand"}\n`+
-          `"kategorien" contains only keys from the list above that match the findings. If nothing clear is recognisable, set "erkannt": false. Do not invent values. Write "befundtyp", "werte" and "hinweis" in English.`
-        : `Du bist ein medizinischer Assistent, der Laborbefunde zur Harnsteinvorbeugung auswertet. Der Steintyp des Patienten ist "${THERAPY[stone].title}". `+
-          `Analysiere die Bilder (24h-Sammelurin, Laborbefund, Steinanalyse oder Arztbrief). `+
-          `Ordne erkannte Auffälligkeiten den folgenden vordefinierten Kategorien zu:\n${findingsList}\n\n`+
-          `Antworte AUSSCHLIESSLICH mit gültigem JSON ohne Markdown, in folgendem Format:\n`+
-          `{"erkannt": true/false, "befundtyp":"kurze Bezeichnung", "werte":[{"name":"Parameter","wert":"Wert mit Einheit","bewertung":"normal/erhöht/erniedrigt"}], "kategorien":["key1","key2"], "hinweis":"ein kurzer, patientenverständlicher Satz"}\n`+
-          `"kategorien" enthält nur Schlüssel aus der obigen Liste, die zu den Befunden passen. Wenn nichts Eindeutiges erkennbar ist, setze "erkannt": false. Erfinde keine Werte.`);
+      const en=(LANG==='en');
+      const list=(INPUTS[stone]||[]).map(p=>`- id "${p.id}": ${L(p.label)}; ${en?'allowed units':'erlaubte Einheiten'}: ${p.units.map(u=>'"'+u.u+'"').join(', ')}`).join('\n');
+      // Die KI liest nur Zahlen ab. Bewertung und Empfehlungen folgen ausschließlich den festen Grenzwerten in INPUTS.
+      const sys = en
+        ? `You transcribe values from laboratory reports. You do not assess them and give no recommendations. `+
+          `Read only the following parameters from the images (reports may be in German or English):\n${list}\n\n`+
+          `Respond ONLY with valid JSON without markdown:\n`+
+          `{"erkannt": true/false, "befundtyp":"short label", "werte":[{"id":"id from the list","wert":"number only","einheit":"one of the allowed units"}]}\n`+
+          `Rules: Copy the number exactly as printed and do not convert it. Use only 24-hour urine values in amount per day; leave out concentrations (e.g. mmol/l) and spot urine for these ids. If the printed unit is not allowed, a value is illegible or missing, leave it out. If there are several 24-hour collections, use the most recent one. Do not invent values. If none of the parameters is found, set "erkannt": false. Write "befundtyp" in English.`
+        : `Du überträgst Werte aus Laborbefunden. Du bewertest sie nicht und gibst keine Empfehlungen. `+
+          `Lies aus den Bildern nur die folgenden Parameter ab:\n${list}\n\n`+
+          `Antworte AUSSCHLIESSLICH mit gültigem JSON ohne Markdown:\n`+
+          `{"erkannt": true/false, "befundtyp":"kurze Bezeichnung", "werte":[{"id":"id aus der Liste","wert":"nur die Zahl","einheit":"eine der erlaubten Einheiten"}]}\n`+
+          `Regeln: Übernimm die Zahl genau wie gedruckt und rechne nichts um. Nutze für 24-Stunden-Werte nur Mengen pro Tag, keine Konzentrationen (z. B. mmol/l) und keinen Spontanurin. Ist die gedruckte Einheit nicht erlaubt, ein Wert unleserlich oder nicht vorhanden, lass ihn weg. Bei mehreren 24-Stunden-Sammlungen nimm die neueste. Erfinde keine Werte. Wird keiner der Parameter gefunden, setze "erkannt": false.`;
 
       const content=[];
       images.forEach(im=>content.push({type:'image',source:{type:'base64',media_type:im.media,data:im.data}}));
-      content.push({type:'text',text:(LANG==='en'?'Please evaluate these reports and respond only in the specified JSON format.':'Bitte werte diese Befunde aus und antworte nur im vorgegebenen JSON-Format.')});
+      content.push({type:'text',text:(LANG==='en'?'Please transcribe the values and respond only in the specified JSON format.':'Bitte übertrage die Werte und antworte nur im vorgegebenen JSON-Format.')});
 
       const resp=await fetch(SCANNER.endpoint,{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -2246,30 +2418,19 @@ function buildScanner(parent, stone, chosen){
 
   function showResult(p){
     const en=(LANG==='en');
-    if(!p || !p.erkannt){
-      result.innerHTML='<div class="note water" style="margin:0"><h4>'+(en?'Nothing clear detected':'Nichts Eindeutiges erkannt')+'</h4>'+
-        '<p style="margin:0;font-size:.9rem">'+(en?'No clear abnormality could be read from the images. Please select by hand below or discuss the values with a doctor.':'Aus den Bildern ließ sich keine eindeutige Auffälligkeit ablesen. Bitte wählen Sie unten von Hand aus oder besprechen Sie die Werte ärztlich.')+'</p></div>';
+    const manual=getManual();
+    const res=(p && p.erkannt && manual) ? manual.fill(p.werte) : {done:[],open:[]};
+    if(!res.done.length){
+      result.innerHTML='<div class="note water" style="margin:0"><h4>'+(en?'No matching values found':'Keine passenden Werte gefunden')+'</h4>'+
+        '<p style="margin:0;font-size:.9rem">'+(en?'No value could be read reliably from the images. Please enter your values below by hand or select the abnormalities.':'Aus den Bildern ließ sich kein Wert sicher ablesen. Bitte tragen Sie Ihre Werte unten von Hand ein oder wählen Sie die Auffälligkeiten aus.')+'</p></div>';
       return;
     }
-    let html='<div class="rec"><span class="finding">'+(en?'Automatic analysis':'Automatische Auswertung')+'</span>';
-    html+=`<h4>${escapeHtml(p.befundtyp||(en?'Report detected':'Befund erkannt'))}</h4>`;
-    if(Array.isArray(p.werte)&&p.werte.length){
-      html+='<ul style="margin:6px 0;padding-left:18px;font-size:.92rem">';
-      p.werte.forEach(w=>{
-        const tag = w.bewertung && w.bewertung!=='normal' ? ` <span class="pill lab">${escapeHtml(w.bewertung)}</span>`:'';
-        html+=`<li>${escapeHtml(w.name||'')}: <strong>${escapeHtml(w.wert||'')}</strong>${tag}</li>`;
-      });
-      html+='</ul>';
-    }
-    if(p.hinweis) html+=`<p style="font-size:.92rem">${escapeHtml(p.hinweis)}</p>`;
-    const keys=(p.kategorien||[]).filter(k=>(THERAPY[stone].findings||[]).some(f=>f.key===k));
-    if(keys.length){
-      html+='<p style="font-size:.9rem;margin-top:8px"><strong class="key">'+(en?'Matching abnormalities were marked below.':'Passende Auffälligkeiten wurden unten markiert.')+'</strong></p>';
-    }
-    html+='<div class="hint-note">'+(en?'This automatic analysis is only a suggestion. Please have the values checked by a doctor.':'Diese automatische Auswertung ist nur ein Vorschlag. Bitte lassen Sie die Werte ärztlich prüfen.')+'</div>';
-    html+='</div>';
-    result.innerHTML=html;
-    keys.forEach(k=>{ if(window.__markFinding) window.__markFinding(k); });
+    result.innerHTML='<div class="rec"><span class="finding">'+(en?'Read from your photo':'Aus Ihrem Foto gelesen')+'</span>'+
+      `<h4>${escapeHtml((p&&p.befundtyp)||(en?'Report detected':'Befund erkannt'))}</h4>`+
+      '<ul style="margin:6px 0;padding-left:18px;font-size:.92rem">'+
+      res.done.map(v=>`<li>${escapeHtml(v.label)}: <strong>${escapeHtml(v.wert)} ${v.einheit==='pH'?'':escapeHtml(v.einheit)}</strong></li>`).join('')+'</ul>'+
+      '<div class="hint-note"><span><strong>'+(en?'Please compare every number and unit with your report.':'Bitte vergleichen Sie jede Zahl und Einheit mit Ihrem Befund.')+'</strong> '+
+      (en?'The automatic reading can make mistakes. Nothing has been evaluated yet. Correct the fields below if needed and then tap „Evaluate values".':'Die automatische Erkennung kann sich irren. Es wurde noch nichts ausgewertet. Korrigieren Sie die Felder unten bei Bedarf und tippen Sie dann auf „Werte auswerten".')+'</span></div></div>';
   }
 }
 
@@ -2308,7 +2469,7 @@ crumbs.addEventListener('click', e=>{
   document.addEventListener('click',e=>{
     const g=e.target.closest ? e.target.closest('.gloss') : null;
     if(g){
-      e.stopPropagation();
+      e.stopPropagation(); e.preventDefault();   // Antwort-Knopf dahinter nicht auslösen
       pop.textContent=g.getAttribute('data-def')||'';
       pop.classList.add('show');
       const r=g.getBoundingClientRect();
@@ -2321,7 +2482,7 @@ crumbs.addEventListener('click', e=>{
       pop.style.left=left+'px';
       pop.style.top=(r.bottom+window.scrollY+8)+'px';
     } else { hide(); }
-  });
+  }, true);
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape') hide();
     else if((e.key==='Enter'||e.key===' ') && e.target.classList && e.target.classList.contains('gloss')){ e.preventDefault(); e.target.click(); }
