@@ -18,7 +18,7 @@
     /* Schrift */
     --ink:#15292e;
     --ink-soft:#56696e;
-    --ink-faint:#8a9a9e;
+    --ink-faint:#5b6b6f;
     /* Linien */
     --line:#dce7e8;
     --line-soft:#e9f0f1;
@@ -252,7 +252,7 @@
   .note.water{background:var(--water-wash);border-color:#bfe0e5;color:var(--water-deep);}
   .note.water h4{color:var(--water-deep);}
   .note.ok{background:var(--ok-wash);border-color:var(--ok-line);color:#235e41;}
-  .note.ok h4{color:var(--ok);}
+  .note.ok h4{color:#1f6b45;}
   .field.from-scan input{border-color:var(--amber-line);background:var(--amber-wash);}
   .note ul{margin:9px 0 0;padding-left:21px;}
   .note li{margin:6px 0;}
@@ -414,19 +414,20 @@
   @media print{
     .navbar,.prog,header.app,#screen{display:none !important;}
     body{background:#fff;padding:0;}
-    #printArea{display:block;color:#16292e;font-size:11pt;line-height:1.5;padding:6mm;}
+    #printArea{display:block;color:#16292e;font-size:10.5pt;line-height:1.42;padding:0 2mm;}
     #printArea h1{font-size:18pt;margin:0 0 2pt;}
     #printArea .ph-sub{font-size:9pt;color:#555;margin:0 0 10pt;}
-    #printArea h2{font-size:12.5pt;margin:14pt 0 4pt;border-bottom:1px solid #ccc;padding-bottom:2pt;}
-    #printArea h3{font-size:11pt;margin:9pt 0 2pt;}
+    #printArea h2{font-size:12.5pt;margin:10pt 0 3pt;break-after:avoid;border-bottom:1px solid #ccc;padding-bottom:2pt;}
+    #printArea h3{font-size:10.5pt;margin:5pt 0 1pt;break-after:avoid;}
     #printArea p{margin:3pt 0;}
     #printArea ul{margin:3pt 0;padding-left:16pt;}
     #printArea li{margin:1.5pt 0;}
-    #printArea .ph-block{break-inside:avoid;margin:4pt 0 8pt;}
+    #printArea .ph-block{break-inside:avoid;margin:3pt 0 5pt;}
+    #printArea .ph-keep{break-inside:avoid;}
     #printArea .ph-med{font-size:9.5pt;color:#9c4f2c;margin-top:2pt;}
     #printArea .ph-tag{display:inline-block;border:1px solid #aaa;border-radius:3pt;padding:0 4pt;margin:1pt 3pt 0 0;font-size:9pt;}
     #printArea .ph-note{border:1px solid #bbb;border-radius:4pt;padding:6pt 8pt;margin:4pt 0;background:#f5f5f5;font-size:10pt;}
-    #printArea .ph-foot{margin-top:14pt;border-top:1px solid #ccc;padding-top:6pt;font-size:8.5pt;color:#666;}
+    #printArea .ph-foot{margin-top:10pt;border-top:1px solid #ccc;padding-top:6pt;font-size:8.5pt;color:#666;}
     #printArea .ph-lines{margin-top:4pt;}
     #printArea .ph-line{border-bottom:1px solid #bbb;height:22pt;}
     @page{margin:12mm;}
@@ -445,7 +446,7 @@
 
   <div class="prog" id="crumbs"></div>
   <main id="screen" aria-live="polite"></main>
-  <footer class="appfoot"><span id="footVer">© 2026 · Version 2.0</span> · <button type="button" class="footlink" id="aboutLink">Informationen</button></footer>
+  <footer class="appfoot"><span id="footVer">© 2026 · Version 2.1 · Stand Dezember 2026</span> · <button type="button" class="footlink" id="aboutLink">Informationen</button></footer>
 </div>
 
 <div class="navbar" id="navbar" hidden>
@@ -546,6 +547,7 @@ homeBtn.onclick = home;
    Oberflächen-Texte. L() liefert bei {de,en}-Objekten die aktive
    Sprache und reicht einfache Strings unverändert durch.
    ============================================================ */
+const VERSION={de:'© 2026 · Version 2.1 · Stand Dezember 2026',en:'© 2026 · Version 2.1 · as of December 2026'};
 let LANG = 'de';
 try { const _s=localStorage.getItem('wsk_lang'); if(_s==='de'||_s==='en') LANG=_s; } catch(e){}
 function L(v){
@@ -575,6 +577,7 @@ function applyLang(){
                                : 'Ihr persönlicher Leitfaden zur Vorbeugung von Nierensteinen';
   if(backBtn) backBtn.textContent = en ? '← Back' : '← Zurück';
   if(homeBtn) homeBtn.textContent = en ? 'Restart' : 'Neu starten';
+  const fv=document.getElementById('footVer'); if(fv) fv.textContent=L(VERSION);
   const ab=document.getElementById('aboutLink'); if(ab) ab.textContent = en ? 'Information' : 'Informationen';
 }
 function setLang(l){ if(l!=='de'&&l!=='en') return; LANG=l; try{localStorage.setItem('wsk_lang',l);}catch(e){} applyLang(); render(); }
@@ -1294,6 +1297,14 @@ const VALUE_KEYS = {ca:['hcalc1','hcalc2'],cit:['hypocit'],ox:['hyperox','hypero
 
 /* ---------- Sicherheitsregeln für Medikamentenhinweise ---------- */
 const DRUG_RE = /zitrat|citrate|bikarbonat|bicarbonate|methioni|allopurinol|febuxostat|thiazid|magnesium \d|vitamin b6|tiopronin|ziel-ph|target ph/i;
+/* Diese Steinarten zählen laut Leitlinie zur Hochrisikogruppe – unabhängig von den Antworten im Risikobogen */
+const HIGH_RISK_STONES=['uric','amur','stru','cyst','caph_brushite','rare'];
+const stoneIsHighRisk=()=>!state.unknown && HIGH_RISK_STONES.includes(state.stone);
+const STONE_RISK={h:{de:'Ihre Steinart zählt zur Hochrisikogruppe',en:'Your stone type belongs to the high-risk group'},
+  p:{de:'Bei dieser Steinart kommen neue Steine häufiger vor. Eine erweiterte Untersuchung von Blut und Urin ist sinnvoll. Bitte sprechen Sie das beim Arztbesuch an.',en:'With this stone type, new stones are more common. An extended work-up of blood and urine is advisable. Please raise this at your appointment.'}};
+/* Niedriges Risiko: Medikamente sind laut Leitlinie meist nicht nötig */
+const LOW_RISK_MEDS={de:'Bei niedrigem Risiko reichen laut Leitlinie meist viel Trinken und die richtige Ernährung. Fragen Sie, ob Sie überhaupt ein Medikament brauchen.',en:'At low risk, drinking plenty and the right diet are usually enough according to the guideline. Ask whether you need medication at all.'};
+const showLowRisk=chosen=>state.highRisk!=='ja' && !stoneIsHighRisk() && !chosen.includes('infect');
 /* Medikamente aus allen Auffälligkeiten zusammenführen: jedes Mittel nur EINMAL, mit allen Gründen */
 const MED_REASON={hcalc1:{de:'Kalzium',en:'calcium'},hcalc2:{de:'Kalzium',en:'calcium'},hypocit:{de:'Zitrat',en:'citrate'},hyperox:{de:'Oxalat',en:'oxalate'},hyperur:{de:'Harnsäure',en:'uric acid'},hyperur2:{de:'Harnsäure',en:'uric acid'},hypomag:{de:'Magnesium',en:'magnesium'},highph:{de:'Urin-pH',en:'urine pH'},acid:{de:'Urin-pH',en:'urine pH'},infect:{de:'Infekt',en:'infection'},noinfect:{de:'Urin-pH',en:'urine pH'},low:{de:'Zystin',en:'cystine'},high:{de:'Zystin',en:'cystine'}};
 const MED_HEAD={de:'Medikamente für Ihr Arztgespräch',en:'Medication to discuss with your doctor'};
@@ -1727,6 +1738,9 @@ SCREENS.stoneKnown = {
       opts.appendChild(o);
     });
     c.appendChild(opts);
+    const mix=el('div','note water');
+    mix.innerHTML=L({de:'<h4>Mehrere Bestandteile (Mischstein)?</h4><p>Wählen Sie den Bestandteil mit dem größten Anteil. Zeigen Sie den ganzen Befund beim Arztbesuch, denn auch kleine Anteile können wichtig sein.</p>',en:'<h4>Several components (mixed stone)?</h4><p>Select the component with the largest share. Show the full report at your appointment, because small shares can matter too.</p>'});
+    c.appendChild(mix);
 
     c.appendChild(el('hr','soft'));
     const row=el('div','row');
@@ -1961,13 +1975,13 @@ function planStoneContent(c, ctx, t){
       const list=medSummary(t, chosen, rules);
       if(list.length){
         const r=el('div','rec');
-        r.innerHTML=`<h4>💊 ${L(MED_HEAD)}</h4>`+(list.length>1||list.some(x=>x.why.includes(','))?`<p>${L(MED_LEAD)}</p>`:'')+
+        r.innerHTML=`<h4>💊 ${L(MED_HEAD)}</h4>`+(showLowRisk(chosen)?`<p><strong>${L(LOW_RISK_MEDS)}</strong></p>`:'')+(list.length>1||list.some(x=>x.why.includes(','))?`<p>${L(MED_LEAD)}</p>`:'')+
           list.map(x=>`<div class="med-row"><span class="pill">${gloss(x.text)}</span><span class="med-why">${L({de:'wegen: ',en:'because of: '})}${gloss(x.why)}</span></div>`).join('');
         r.appendChild(medFlag()); c.appendChild(r);
       }
     } else if(ctx.noDiag){
       const n=el('div','note water');
-      n.innerHTML=state.minor?L(MINOR_VALUES):L({de:'<h4>Noch keine erweiterte Untersuchung</h4><p>Solange nicht bekannt ist, welche Stoffwechsel-Auffälligkeit bei Ihnen vorliegt, sind die <strong>allgemeinen Maßnahmen</strong> die wichtigste Grundlage. Eine erweiterte Untersuchung kann helfen, gezielter vorzubeugen.</p>',en:'<h4>No extended work-up yet</h4><p>As long as it is not known which metabolic abnormality you have, the <strong>general measures</strong> are the most important basis. An extended work-up can help prevent stones more specifically.</p>'});
+      n.innerHTML=state.minor?L(MINOR_VALUES):L({de:'<h4>Noch keine erweiterte Untersuchung</h4><p>Solange nicht bekannt ist, welche Stoffwechsel-Auffälligkeit bei Ihnen vorliegt, sind die <strong>allgemeinen Maßnahmen</strong> die wichtigste Grundlage. Eine erweiterte Untersuchung kann helfen, gezielter vorzubeugen. Der Urin wird dafür an zwei Tagen zu Hause gesammelt, bei gewohnter Ernährung und frühestens 3 Wochen nach der letzten Steinbehandlung.</p>',en:'<h4>No extended work-up yet</h4><p>As long as it is not known which metabolic abnormality you have, the <strong>general measures</strong> are the most important basis. An extended work-up can help prevent stones more specifically. The urine is collected at home on two days, on your usual diet and no earlier than 3 weeks after the last stone treatment.</p>'});
       c.appendChild(n);
     } else if(!ctx.unknown){
       const n=el('div','note ok');
@@ -1988,7 +2002,8 @@ function generalMeasures(stone){
   if(state.minor) return GENERAL_MINOR[LANG];
   if(stone!=='cyst') return GENERAL_MEASURES;
   const drink=L({de:'so viel trinken, dass Sie <strong>mehr als 3,5 Liter Urin</strong> am Tag haben (Erwachsene)',en:'drink enough to pass <strong>more than 3.5 litres of urine</strong> a day (adults)'});
-  return GENERAL_MEASURES.map((b,i)=> i===0 ? {h:b.h,items:[drink,...b.items.slice(1)]} : b);
+  const check=L({de:'Selbsttest: Messen Sie einmal im Monat die Urinmenge eines ganzen Tages mit einem Messbecher. Ziel: mehr als 3,5 Liter',en:'self-check: once a month, measure the urine of a whole day with a measuring jug. Goal: more than 3.5 litres'});
+  return GENERAL_MEASURES.map((b,i)=> i===0 ? {h:b.h,items:[drink,b.items[1],check,...b.items.slice(3)]} : b);
 }
 function planGeneralContent(c, stone){
   c.appendChild(el('p','lead',L({de:'Diese Empfehlungen sind die wichtigste Grundlage – ganz gleich, welche Steinart Sie haben. Das Wichtigste ist, viel zu trinken.',en:'These recommendations are the most important basis – no matter which stone type you have. The most important thing is to drink plenty.'})));
@@ -2027,6 +2042,7 @@ SCREENS.plan = {
     c.appendChild(el('h2','q',L({de:'Ihr persönlicher Plan zur Vorbeugung',en:'Your personal prevention plan'})));
     c.appendChild(el('p','lead',L({de:'Alles auf einen Blick: gezielt für Ihre Steinart, allgemeine Maßnahmen für alle und die Nachsorge.',en:'Everything at a glance: targeted for your stone type, general measures for everyone, and follow-up.'})));
 
+    if(stoneIsHighRisk() && state.highRisk!=='ja'){ const hr=el('div','note amber'); hr.innerHTML=`<h4>${L(STONE_RISK.h)}</h4><p>${L(STONE_RISK.p)}</p>`; c.appendChild(hr); }
     if(state.risks.length){
       const rk=el('div','note water');
       rk.innerHTML=`<h4>${L({de:'Ihre Risikomerkmale',en:'Your risk features'})}</h4><ul>${state.risks.map(i=>`<li>${RISK_CRITERIA[i]}</li>`).join('')}</ul><p>${L({de:'Bitte sprechen Sie diese Punkte beim Arztbesuch an.',en:'Please raise these points at your appointment.'})}</p>`;
@@ -2062,47 +2078,51 @@ SCREENS.plan = {
 /* Gemeinsame Inhalte (für Bildschirm UND PDF-Zusammenfassung) */
 const GENERAL_MEASURES_DE=[
   {h:'💧 Trinken',items:[
-    '<strong>2,5–3 Liter pro Tag</strong> trinken (Ziel: 2–2,5 Liter Urin täglich)',
-    'gleichmäßig über den Tag und auch abends verteilen',
+    '<strong>2,5–3 Liter pro Tag</strong> trinken, das sind 10–12 Gläser mit 250 ml',
+    'über den Tag verteilen, auch ein Glas vor dem Schlafengehen',
+    'Selbsttest: Messen Sie einmal im Monat die Urinmenge eines ganzen Tages mit einem Messbecher. Ziel: 2–2,5 Liter Urin',
     'am besten Wasser oder ungesüßter Kräutertee',
     'gezuckerte Softdrinks meiden – sie erhöhen das Steinrisiko',
     'bei Herz- oder Nierenerkrankung: Trinkmenge ärztlich abstimmen']},
   {h:'🥗 Ernährung',items:[
     'ausgewogen essen, mit viel Obst, Gemüse und Vollkorn',
     'weniger essen, was viel Oxalat enthält (z. B. Spinat, Rhabarber, Rote Bete oder Nüsse)',
-    'normal viel Kalzium essen (1–1,2 g/Tag), <em>nicht</em> stark darauf verzichten',
-    'wenig Kochsalz (unter 6 g/Tag)',
-    'Eiweiß in Maßen (ca. 0,8–1,0 g pro kg Körpergewicht/Tag)']},
+    'normal viel Kalzium essen (1–1,2 g am Tag), <em>nicht</em> darauf verzichten: z. B. 1 Glas Milch, 1 Becher Joghurt und 2 Scheiben Käse',
+    'weniger als 6 g Salz am Tag, das ist etwa 1 Teelöffel – Brot, Wurst, Käse und Fertiggerichte zählen mit',
+    'Eiweiß in Maßen: 0,8–1,0 g pro kg Körpergewicht, bei 75 kg also etwa 60–75 g am Tag (100 g Fleisch enthalten etwa 20 g)']},
   {h:'🏃 Lebensstil',items:[
-    'sich regelmäßig bewegen',
+    'sich regelmäßig bewegen, z. B. an 5 Tagen pro Woche 30 Minuten zügig gehen',
     'auf ein gesundes Körpergewicht achten',
     'Stress begrenzen']}
 ];
 const GENERAL_MEASURES_EN=[
   {h:'💧 Fluids',items:[
-    'drink <strong>2.5–3 litres per day</strong> (goal: 2–2.5 litres of urine daily)',
-    'spread evenly across the day and in the evening too',
+    'drink <strong>2.5–3 litres per day</strong>, that is 10–12 glasses of 250 ml',
+    'spread across the day, including a glass before bedtime',
+    'self-check: once a month, measure the urine of a whole day with a measuring jug. Goal: 2–2.5 litres of urine',
     'ideally water or unsweetened herbal tea',
     'avoid sugary soft drinks – they raise the stone risk',
     'with heart or kidney disease: agree the fluid amount with your doctor']},
   {h:'🥗 Diet',items:[
     'eat a balanced diet with plenty of fruit, vegetables and whole grains',
     'eat less of what contains a lot of oxalate (e.g. spinach, rhubarb, beetroot or nuts)',
-    'eat a normal amount of calcium (1–1.2 g/day), do <em>not</em> cut it out',
-    'little table salt (under 6 g/day)',
-    'protein in moderation (approx. 0.8–1.0 g per kg body weight/day)']},
+    'eat a normal amount of calcium (1–1.2 g a day), do <em>not</em> cut it out: e.g. 1 glass of milk, 1 pot of yoghurt and 2 slices of cheese',
+    'less than 6 g of salt a day, about 1 teaspoon – bread, sausage, cheese and ready meals count too',
+    'protein in moderation: 0.8–1.0 g per kg body weight, so about 60–75 g a day at 75 kg (100 g of meat contains about 20 g)']},
   {h:'🏃 Lifestyle',items:[
-    'exercise regularly',
+    'exercise regularly, e.g. 30 minutes of brisk walking on 5 days a week',
     'aim for a healthy body weight',
     'limit stress']}
 ];
 const FOLLOWUP_RECS_DE=[
   {h:'Kontrolle nach der Steinbehandlung',t:'Haben Sie nach der Behandlung keine Beschwerden? Dann reicht meist ein Ultraschall in den ersten <strong>drei Monaten</strong>.'},
-  {h:'Genauere Abklärung bei Bedarf',t:'Haben Sie Beschwerden oder sind vielleicht noch Steinreste da? Dann kann ein CT mit wenig Strahlung (Low-Dose-CT) zuverlässig zeigen, ob Sie steinfrei sind.'}
+  {h:'Genauere Abklärung bei Bedarf',t:'Haben Sie Beschwerden oder sind vielleicht noch Steinreste da? Dann kann ein CT mit wenig Strahlung (Low-Dose-CT) zuverlässig zeigen, ob Sie steinfrei sind.'},
+  {h:'Kontrolle bei Medikamenten',t:'Nehmen Sie Medikamente gegen neue Steine? Dann sollte Ihr 24-Stunden-Urin nach <strong>3 bis 6 Monaten</strong> erneut untersucht werden. Wirkt die Behandlung, reicht danach meist eine Kontrolle <strong>pro Jahr</strong>.'}
 ];
 const FOLLOWUP_RECS_EN=[
   {h:'Check-up after stone treatment',t:'No symptoms after treatment? Then an ultrasound within the first <strong>three months</strong> is usually enough.'},
-  {h:'More detailed work-up if needed',t:'Do you have symptoms, or could some stone fragments be left? Then a CT scan with little radiation (low-dose CT) can reliably show whether you are stone-free.'}
+  {h:'More detailed work-up if needed',t:'Do you have symptoms, or could some stone fragments be left? Then a CT scan with little radiation (low-dose CT) can reliably show whether you are stone-free.'},
+  {h:'Check-up while taking medication',t:'Do you take medication against new stones? Then your 24-hour urine should be tested again after <strong>3 to 6 months</strong>. If the treatment works, one check-up <strong>per year</strong> is usually enough after that.'}
 ];
 const FRAGMENTS_DE={
   title:'Restfragmente nach der Steinentfernung',
@@ -2173,7 +2193,7 @@ SCREENS.about = {
       '</p>';
     c.appendChild(imp);
 
-    c.appendChild(el('p','fine','© 2026 · Version 2.0'));
+    c.appendChild(el('p','fine',L(VERSION)));
 
     const row=el('div','row');
     const ok=el('button','btn btn-primary',L({de:'Zurück',en:'Back'})); ok.onclick=()=>back();
@@ -2268,6 +2288,8 @@ function buildPrintSummary(){
   if(state.highRisk==='ja'){
     if(state.risks.length) h+=`<ul>${state.risks.map(i=>'<li>'+esc(RISK_CRITERIA[i])+'</li>').join('')}</ul>`;
     h+=`<p>${en?'At least one risk feature applies. Recommended: medical consultation and an extended metabolic work-up (blood values, 24-hour urine collection, urine pH profile, stone analysis if available).':'Mindestens ein Risikomerkmal trifft zu. Empfohlen: ärztliche Vorstellung und erweiterte Stoffwechsel-Untersuchung (Blutwerte, 24-Stunden-Sammelurin, Urin-pH-Profil, ggf. Steinanalyse).'}</p>`;
+  }else if(stoneIsHighRisk()){
+    h+=`<p><strong>${esc(L(STONE_RISK.h))}.</strong> ${esc(L(STONE_RISK.p))}</p>`;
   }else if(state.highRisk==='nein'){
     h+=`<p>${en?'According to the criteria asked, no increased risk was indicated.':'Nach den abgefragten Kriterien wurde kein erhöhtes Risiko angegeben.'}</p>`;
   }else if(state.highRisk===null){
@@ -2317,7 +2339,7 @@ function buildPrintSummary(){
     });
     const list=medSummary(t, chosen, rules);
     if(list.length){
-      h+=`<div class="ph-block"><h3>${esc(L(MED_HEAD))}</h3>`+(list.length>1||list.some(x=>x.why.includes(','))?`<p>${esc(L(MED_LEAD))}</p>`:'')+
+      h+=`<div class="ph-block"><h3>${esc(L(MED_HEAD))}</h3>`+(showLowRisk(chosen)?`<p><strong>${esc(L(LOW_RISK_MEDS))}</strong></p>`:'')+(list.length>1||list.some(x=>x.why.includes(','))?`<p>${esc(L(MED_LEAD))}</p>`:'')+
         `<ul>${list.map(x=>`<li><strong>${stripTags(x.text)}</strong> (${L({de:'wegen: ',en:'because of: '})}${esc(x.why)})</li>`).join('')}</ul><p class="ph-med">${rx}</p></div>`;
     }
   }else if(t && t.findings && state.minor){
@@ -2330,15 +2352,15 @@ function buildPrintSummary(){
   }
 
   // Allgemeine Maßnahmen
-  h+=`<h2>${en?'General measures (for all stone types)':'Allgemeine Maßnahmen (für alle Steinarten)'}</h2>`;
-  generalMeasures(stone).forEach(b=>{
-    h+=`<div class="ph-block"><h3>${esc(b.h)}</h3><ul>${b.items.map(i=>'<li>'+stripTags(i)+'</li>').join('')}</ul></div>`;
+  h+=`<div class="ph-keep"><h2>${en?'General measures (for all stone types)':'Allgemeine Maßnahmen (für alle Steinarten)'}</h2>`;
+  generalMeasures(stone).forEach((b,i)=>{
+    h+=`<div class="ph-block"><h3>${esc(b.h)}</h3><ul>${b.items.map(i=>'<li>'+stripTags(i)+'</li>').join('')}</ul></div>`+(i===0?'</div>':'');
   });
 
   // Nachsorge
-  h+=`<h2>${en?'Follow-up &amp; check-ups':'Nachsorge &amp; Kontrollen'}</h2>`;
-  FOLLOWUP_RECS.forEach(r=>{
-    h+=`<div class="ph-block"><h3>${esc(r.h)}</h3><p>${stripTags(r.t)}</p></div>`;
+  h+=`<div class="ph-keep"><h2>${en?'Follow-up &amp; check-ups':'Nachsorge &amp; Kontrollen'}</h2>`;
+  FOLLOWUP_RECS.forEach((r,i)=>{
+    h+=`<div class="ph-block"><h3>${esc(r.h)}</h3><p>${stripTags(r.t)}</p></div>`+(i===0?'</div>':'');
   });
   h+=`<div class="ph-block"><h3>${esc(FRAGMENTS.title)}</h3><p>${stripTags(FRAGMENTS.intro)}</p>`;
   FRAGMENTS.sizes.forEach(s=>{ h+=`<p><strong>${esc(s.badge)}</strong> – ${stripTags(s.t)}</p>`; });
@@ -2347,12 +2369,12 @@ function buildPrintSummary(){
   h+=`<div class="ph-note"><strong>${esc(L(EMERGENCY.h))}:</strong> ${L(EMERGENCY.items).map(esc).join('; ')}.</div>`;
 
   // Platz für eigene Notizen / Fragen an die Ärztin / den Arzt
-  h+=`<h2>${en?'Notes &amp; questions for your doctor':'Notizen &amp; Fragen an die Ärztin / den Arzt'}</h2>`;
+  h+=`<div class="ph-keep"><h2>${en?'Notes &amp; questions for your doctor':'Notizen &amp; Fragen an die Ärztin / den Arzt'}</h2>`;
   h+=`<div class="ph-lines">`+
-     Array.from({length:5}).map(()=>'<div class="ph-line"></div>').join('')+
-     `</div>`;
+     Array.from({length:3}).map(()=>'<div class="ph-line"></div>').join('')+
+     `</div></div>`;
 
-  h+=`<p class="ph-foot">${en?'Wuppertaler Steinkompass · Version 2.0 · © 2026 · General patient information on stone prevention. Based on: S2k guideline of the German Society of Urology (DGU, AWMF 043-025, 2019). This plan does not replace medical advice.':'Wuppertaler Steinkompass · Version 2.0 · © 2026 · Allgemeine Patienteninformation zur Steinvorbeugung. Grundlage: S2k-Leitlinie der DGU (AWMF 043-025, 2019). Dieser Plan ersetzt keine ärztliche Beratung.'}</p>`;
+  h+=`<p class="ph-foot">${en?'Wuppertaler Steinkompass · Version 2.1 (December 2026) · General patient information on stone prevention. Based on: S2k guideline of the German Society of Urology (DGU, AWMF 043-025, 2019). This plan does not replace medical advice.':'Wuppertaler Steinkompass · Version 2.1 (Dezember 2026) · Allgemeine Patienteninformation zur Steinvorbeugung. Grundlage: S2k-Leitlinie der DGU (AWMF 043-025, 2019). Dieser Plan ersetzt keine ärztliche Beratung.'}</p>`;
 
   document.getElementById('printArea').innerHTML=h;
 }
@@ -2382,6 +2404,9 @@ function buildManualEntry(parent, stone, chosen, setFinding, draft){
     en:'<h4>✏️ Enter values yourself</h4>'+
     '<p style="font-size:.9rem;margin:0">Enter the values from your report here – only the ones you know. Empty fields are skipped. <strong>Check the unit:</strong> “mmol/24h” is the amount per day, “mmol/l” the amount per litre. (Comma or point are both accepted.)</p>'});
   parent.appendChild(box);
+  const how=el('p'); how.style.cssText='font-size:.88rem;color:var(--ink-soft);margin:10px 0 0';
+  how.innerHTML=L({de:'<strong>War die Urin-Sammlung aussagekräftig?</strong> Am besten lag die letzte Steinbehandlung mindestens 3 Wochen zurück und Sie haben gegessen und getrunken wie immer. Sonst sollte die Sammlung wiederholt werden.',en:'<strong>Was the urine collection meaningful?</strong> Ideally the last stone treatment was at least 3 weeks earlier and you ate and drank as usual. Otherwise the collection should be repeated.'});
+  parent.appendChild(how);
 
   const wrap=el('div','fields');
   const fields={};
